@@ -5,14 +5,69 @@
   "description": "Hold a key, speak, release. Clean text pastes at your cursor.",
   "main": "main.js",
   "author": "Voxa",
-  "scripts": { "start": "electron .", "dist": "electron-builder --win nsis --x64" },
+  "scripts": {
+    "build:helper": "bash scripts/build-helper.sh",
+    "start": "npm run build:helper && electron .",
+    "dist": "electron-builder --win nsis --x64",
+    "dist:mac": "bash scripts/build-mac.sh"
+  },
   "build": {
     "appId": "app.voxa.dictation",
     "productName": "Voxa",
-    "files": ["main.js", "preload.js", "index.html", "tray.png", "package.json"],
-    "directories": { "buildResources": "build", "output": "dist" },
-    "win": { "target": "nsis", "icon": "build/icon.ico", "signAndEditExecutable": false },
-    "nsis": { "oneClick": true, "perMachine": false, "runAfterFinish": true, "createDesktopShortcut": true, "createStartMenuShortcut": true }
+    "files": [
+      "main.js",
+      "preload.js",
+      "index.html",
+      "overlay.html",
+      "tray.png",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "bin/voxa-keys",
+        "to": "bin/voxa-keys"
+      }
+    ],
+    "directories": {
+      "buildResources": "build",
+      "output": "dist"
+    },
+    "win": {
+      "target": "nsis",
+      "icon": "build/icon.ico",
+      "signAndEditExecutable": false
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "runAfterFinish": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true
+    },
+    "mac": {
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "arm64"
+          ]
+        }
+      ],
+      "category": "public.app-category.productivity",
+      "icon": "build/icon.icns",
+      "hardenedRuntime": false,
+      "gatekeeperAssess": false,
+      "entitlements": "build/entitlements.mac.plist",
+      "entitlementsInherit": "build/entitlements.mac.plist",
+      "extendInfo": {
+        "NSMicrophoneUsageDescription": "Voxa listens to your microphone to transcribe your speech.",
+        "NSAppleEventsUsageDescription": "Voxa uses System Events to paste transcribed text into the active app.",
+        "LSUIElement": false
+      }
+    }
   },
-  "devDependencies": { "electron": "^33.0.0", "electron-builder": "^25.1.8" }
+  "devDependencies": {
+    "electron": "^33.0.0",
+    "electron-builder": "^25.1.8"
+  }
 }

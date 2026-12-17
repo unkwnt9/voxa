@@ -2,6 +2,7 @@ const { ipcRenderer: ipc } = require('electron');
 const inv = (c, ...a) => ipc.invoke(c, ...a);
 const handlers = new Map();
 ipc.on('proc', (_, id, ch, v) => { const h = handlers.get(id); if (!h) return; (h[ch] || []).forEach(f => { try { f(v); } catch (e) { console.error(e); } }); if (ch === 'exit') handlers.delete(id); });
+ipc.on('overlay-state', (_, v) => { try { window.onOverlayState && window.onOverlayState(v); } catch (e) { console.error(e); } });
 function mk(id) {
   const h = { stdout: [], stderr: [], error: [], exit: [] }; handlers.set(id, h);
   const em = ch => ({ on: (ev, f) => { if (ev === 'data') h[ch].push(f); } });
@@ -24,6 +25,9 @@ const desktop = {
   os: { platform: () => inv('os.platform'), homedir: () => inv('os.homedir') },
   shell: { openPath: p => inv('shell.openPath', p) },
   permissions: { state: async k => (k ? 'denied' : { 'full-access': 'granted' }), request: noop, manage: noop },
+  helperPath: () => inv('helper:path'),
+  media: { askMic: () => inv('media:askMic'), status: () => inv('media:micStatus'), openSettings: p => inv('media:openSettings', p) },
+  overlay: { set: v => inv('overlay:set', v) },
   window: { show: () => inv('win.show'), setOptions: noop },
   app: { dock: { setIcon: noop } },
   Menu: { setApplicationMenu: noop },

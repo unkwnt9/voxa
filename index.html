@@ -259,10 +259,10 @@ const MODES=[
  {id:'notes',n:'Notes',d:'Bullet points you can scan later.',p:'Turn this dictated text into concise bullet-point notes using "- " bullets. Keep every fact, number, name and action item.'},
  {id:'custom',n:'Custom',d:'Your own instructions, below.',p:''},
  {id:'raw',n:'Raw',d:'Exactly what the engine heard. No AI.',p:''}];
-const isWin=()=>plat==='win32';
+const isWin=()=>plat==='win32';const isMac=()=>plat==='darwin';
 let D=null,sample=null,dict=null,plat='',home='',dir='',full=false,engineOk=false,regKey='';
 let st={cfg:{engine:'groq',groqKey:'',localCmd:'whisper-cli -m "%USERPROFILE%\\whisper\\ggml-base.en.bin" -f "{file}" -nt -np',hotkey:'CmdOrCtrl+Shift+Space',holdKeys:['ControlLeft','AltLeft'],mic:'',mode:'clean',autoPaste:true,aiClean:true,notify:false,custom:'Write like a confident founder: short sentences, no fluff.',wake:'Voxa',lang:'en',hands:true},hist:[],dict:[{from:'claude code',to:'Claude Code'},{from:'n eight n',to:'n8n'},{from:'go high level',to:'GoHighLevel'}],snips:[{trigger:'my booking link',text:'You can grab a time that works for you here: https://cal.com/your-link'}]};
-let phase='idle',t0=0,rec=null,liveTxt='',finals='';
+let phase='idle',t0=0,rec=null,liveTxt='',finals='',recPending=false,recStopRequested=false;
 
 /* ---------- storage ---------- */
 let saveT;
@@ -318,7 +318,7 @@ function bindSettings(){const c=st.cfg;
  
  $('#customTxt').onchange=()=>{c.custom=$('#customTxt').value;save()};
  for(const k of ['autoPaste','aiClean','notify'])$('#'+k).onchange=()=>{c[k]=$('#'+k).checked;save()};$('#hands').onchange=()=>{c.hands=$('#hands').checked;save();startWatcher()}
- $('#micSel').onchange=()=>{c.mic=$('#micSel').value;save();startWatcher()};$('#micRef').onclick=()=>startWatcher();renderMics()}
+ $('#micSel').onchange=()=>{c.mic=$('#micSel').value;save();startWatcher()};$('#micRef').onclick=()=>{if(isMac()){navigator.mediaDevices.getUserMedia({audio:true}).then(s=>{s.getTracks().forEach(t=>t.stop());refreshMics()}).catch(e=>toast('Microphone unavailable: '+e.message))}else startWatcher()};renderMics()}
 
 /* ---------- status / banner ---------- */
 function status(){const c=st.cfg;let ok=false,lbl='';
@@ -333,8 +333,11 @@ function status(){const c=st.cfg;let ok=false,lbl='';
 function banner(){const b=$('#banner'),c=st.cfg;let h='';
  if(!D?.fs&&c.engine!=='builtin'){h=`<div class="banner"><p><b>Voxa lives on your desktop.</b> Install it as an app so it can listen from any program and paste where your cursor is. Until then you can try it here with Claude's built-in dictation.</p><button id="bInstall">Install as app</button><button id="bTry" style="background:none;color:inherit">Try it here</button></div>`}
  else if(D?.fs&&!full){h=`<div class="banner"><p><b>One step left.</b> Allow desktop access so Voxa can record, transcribe, and paste into other apps, and use a global hotkey.</p><button id="bPerm">Allow access</button></div>`}
+ else if(isMac()&&full&&!wReady&&phase==='idle'){h=`<div class="banner"><p><b>Allow Voxa to listen for your talk key.</b> Turn on Voxa in System Settings → Privacy &amp; Security → Accessibility (and Input Monitoring if listed). It connects automatically once allowed.</p><button id="bAcc">Open Accessibility</button><button id="bInput" style="background:none;color:inherit">Input Monitoring</button></div>`}
  else if(!engineOk&&c.engine==='groq'){h=`<div class="banner"><p><b>Add your free Groq key</b> to turn on fast cloud transcription, or switch to Local Whisper in Settings.</p><button id="bSet">Open Settings</button></div>`}
  b.innerHTML=h;
+ $('#bAcc')&&($('#bAcc').onclick=()=>D.media?.openSettings('accessibility'));
+ $('#bInput')&&($('#bInput').onclick=()=>D.media?.openSettings('input'));
  $('#bInstall')&&($('#bInstall').onclick=async()=>{const s=await D.install.state().catch(()=>'unavailable');if(s==='installed'&&D.install.open)D.install.open();else if(s==='available')D.install.request().then(r=>{if(r==='unavailable')toast('Install works from the Claude desktop app.')});else toast('Open this page in the Claude desktop app to install it.')});
  $('#bTry')&&($('#bTry').onclick=()=>{c.engine='builtin';save();bindSettings();status()});
  $('#bPerm')&&($('#bPerm').onclick=grant);
@@ -558,16 +561,17 @@ $tm.Start()
 [System.Windows.Forms.Application]::Run()
 `;
 let overlay=null;
-function flag(v){if(full&&dir&&isWin())D.fs.writeFile(dir+'/state.flag',v,'utf8').catch(()=>{})}
+function flag(v){if(!full||!dir)return;if(isWin())D.fs.writeFile(dir+'/state.flag',v,'utf8').catch(()=>{});else if(isMac()){try{D.overlay?.set(v)}catch{}}}
 async function startOverlay(){if(!full||!isWin())return;try{if(overlay){const o=overlay;overlay=null;await o.kill()}}catch{}
  try{await D.fs.writeFile(dir+'/overlay.ps1',OVERLAY_PS,'utf8');await D.fs.writeFile(dir+'/state.flag','idle','utf8');
   const p=D.childProcess.spawn('powershell',['-NoProfile','-STA','-ExecutionPolicy','Bypass','-File',wp(dir+'/overlay.ps1'),'-Flag',wp(dir+'/state.flag')]);overlay=p;
   p.stderr.on('data',c=>log('overlay: '+c));p.on('error',e=>log('overlay error: '+e.message));p.on('exit',c=>{if(overlay===p){overlay=null;log('overlay stopped (code '+c+')')}})}
  catch(e){log('overlay failed: '+e.message)}}
 const VK={ControlLeft:0xA2,ControlRight:0xA3,AltLeft:0xA4,AltRight:0xA5,ShiftLeft:0xA0,ShiftRight:0xA1,MetaLeft:0x5B,MetaRight:0x5C,Space:0x20,CapsLock:0x14,Tab:9,Enter:13,NumpadEnter:13,Backspace:8,Delete:0x2E,Insert:0x2D,Home:0x24,End:0x23,PageUp:0x21,PageDown:0x22,ArrowLeft:0x25,ArrowUp:0x26,ArrowRight:0x27,ArrowDown:0x28,ScrollLock:0x91,Pause:0x13,NumLock:0x90,ContextMenu:0x5D,Semicolon:0xBA,Equal:0xBB,Comma:0xBC,Minus:0xBD,Period:0xBE,Slash:0xBF,Backquote:0xC0,BracketLeft:0xDB,Backslash:0xDC,BracketRight:0xDD,Quote:0xDE,NumpadMultiply:0x6A,NumpadAdd:0x6B,NumpadSubtract:0x6D,NumpadDecimal:0x6E,NumpadDivide:0x6F};
-function vkOf(c){if(VK[c])return VK[c];let m;if(m=/^F(\d+)$/.exec(c))return 0x6F+ +m[1];if(m=/^Key([A-Z])$/.exec(c))return m[1].charCodeAt(0);if(m=/^Digit(\d)$/.exec(c))return 0x30+ +m[1];if(m=/^Numpad(\d)$/.exec(c))return 0x60+ +m[1];return 0}
+const MACVK={KeyA:0,KeyS:1,KeyD:2,KeyF:3,KeyH:4,KeyG:5,KeyZ:6,KeyX:7,KeyC:8,KeyV:9,KeyB:11,KeyQ:12,KeyW:13,KeyE:14,KeyR:15,KeyY:16,KeyT:17,Digit1:18,Digit2:19,Digit3:20,Digit4:21,Digit6:22,Digit5:23,Equal:24,Digit9:25,Digit7:26,Minus:27,Digit8:28,Digit0:29,BracketRight:30,KeyO:31,KeyU:32,BracketLeft:33,KeyI:34,KeyP:35,Enter:36,KeyL:37,KeyJ:38,Quote:39,KeyK:40,Semicolon:41,Backslash:42,Comma:43,Slash:44,KeyN:45,KeyM:46,Period:47,Tab:48,Space:49,Backquote:50,Backspace:51,Escape:53,MetaRight:54,MetaLeft:55,ShiftLeft:56,CapsLock:57,AltLeft:58,ControlLeft:59,ShiftRight:60,AltRight:61,ControlRight:62,NumpadDecimal:65,NumpadMultiply:67,NumpadAdd:69,NumpadDivide:75,NumpadEnter:76,NumpadSubtract:78,Numpad0:82,Numpad1:83,Numpad2:84,Numpad3:85,Numpad4:86,Numpad5:87,Numpad6:88,Numpad7:89,Numpad8:91,Numpad9:92,F17:64,F18:79,F19:80,F20:90,F5:96,F6:97,F7:98,F3:99,F8:100,F9:101,F11:103,F13:105,F16:106,F14:107,F10:109,F12:111,F15:113,F4:118,F2:120,F1:122,ArrowLeft:123,ArrowRight:124,ArrowDown:125,ArrowUp:126,Home:115,End:119,PageUp:116,PageDown:121,Delete:117,Insert:114};
+function vkOf(c){if(isMac())return MACVK[c]||0;if(VK[c])return VK[c];let m;if(m=/^F(\d+)$/.exec(c))return 0x6F+ +m[1];if(m=/^Key([A-Z])$/.exec(c))return m[1].charCodeAt(0);if(m=/^Digit(\d)$/.exec(c))return 0x30+ +m[1];if(m=/^Numpad(\d)$/.exec(c))return 0x60+ +m[1];return 0}
 const KN={BracketLeft:'[',BracketRight:']',Semicolon:';',Quote:"'",Comma:',',Period:'.',Slash:'/',Backslash:'\\',Minus:'-',Equal:'=',Backquote:'`'};
-function keyName(c){const m=/^(Control|Alt|Shift|Meta)(Left|Right)$/.exec(c);if(m)return m[2]+' '+(m[1]==='Meta'?'Win':m[1]==='Control'?'Ctrl':m[1]);return KN[c]||c.replace(/^(Key|Digit)/,'')}
+function keyName(c){const m=/^(Control|Alt|Shift|Meta)(Left|Right)$/.exec(c);if(m)return m[2]+' '+(m[1]==='Meta'?(isMac()?'Cmd':isWin()?'Win':'Super'):m[1]==='Control'&&isMac()?'Ctrl':m[1]==='Alt'&&isMac()?'Option':m[1]);return KN[c]||c.replace(/^(Key|Digit)/,'')}
 function showKey(){const b=$('#keyCap');if(b)b.textContent=st.cfg.holdKeys.map(keyName).join(' + ')}
 const isModCode=c=>/^(Control|Alt|Shift|Meta)(Left|Right)$/.test(c);
 $('#keyCap').onclick=()=>{const w=watcher;watcher=null;wReady=false;try{w&&w.kill()}catch{}
@@ -580,7 +584,33 @@ $('#keyCap').onclick=()=>{const w=watcher;watcher=null;wReady=false;try{w&&w.kil
  const onU=e=>{e.preventDefault();e.stopPropagation();if(down.size&&[...down].every(isModCode))end(true)};
  addEventListener('keydown',onD,true);addEventListener('keyup',onU,true)};
 let watcher=null,holdSkip=false,wReady=false,wErr='';
-async function startWatcher(){if(!full||!isWin())return;try{if(watcher)await watcher.kill()}catch{}watcher=null;
+let macLocked=false,macDownAt=0,macLastTap=-1e9;
+function onMacHold(l){
+ if(l.startsWith('mic|')){return}
+ if(l==='ready'){wReady=true;status();perms();log('key listener ready');return}
+ if(l==='pasted'||l.startsWith('pasteerr')){if(pendingPaste){pendingPaste(l);pendingPaste=null}return}
+ if(l==='entered')return;
+ if(l==='warn'){log(l);return}
+ if(l==='hookfail'){log('keyboard hook failed: allow Voxa in Accessibility');return}
+ if(l==='DOWN'){macKeyDown();return}
+ if(l==='UP'){macKeyUp();return}
+ if(l.startsWith('warn')){log(l);return}}
+function macKeyDown(){if(phase==='busy')return;if(phase==='rec'&&macLocked){macLocked=false;stop();return}if(phase!=='idle')return;macDownAt=performance.now();start()}
+function macKeyUp(){if(phase==='busy')return;if(phase!=='rec')return;const now=performance.now(),held=now-macDownAt;if(macLocked)return;
+ if(st.cfg.hands!==false&&held<300&&(now-macLastTap)<700){macLocked=true;macLastTap=-1e9;log('hands-free locked');setState('Listening (hands-free)…');return}
+ if(held<300)macLastTap=now;stop()}
+async function refreshMics(){try{const ds=await navigator.mediaDevices.enumerateDevices();mics=[...new Set(ds.filter(d=>d.kind==='audioinput').map(d=>d.label).filter(Boolean))];renderMics()}catch{}}
+async function startMacWatcher(){const codes=st.cfg.holdKeys.map(vkOf).filter(Boolean);if(!codes.length)return;
+ let exe='';try{exe=await D.helperPath()}catch{}
+ if(!exe)return log('mac helper missing');macLocked=false;micsTmp=[];wReady=false;wErr='';
+ const p=D.childProcess.spawn(exe,['--keys',codes.join(',')]);watcher=p;let buf='';
+ p.stdout.on('data',c=>{buf+=c;let i;while((i=buf.indexOf('\n'))>=0){const l=buf.slice(0,i).trim();buf=buf.slice(i+1);onMacHold(l)}});
+ p.stderr.on('data',c=>{wErr+=c;log('watcher: '+c)});p.on('error',e=>log('watcher error: '+e.message));
+ p.on('exit',c=>{if(watcher===p){watcher=null;wReady=false;log('key listener stopped (code '+c+')');status()}});
+ refreshMics();log('starting key watcher for '+st.cfg.holdKeys.join('+'));}
+async function startWatcher(){if(!full)return;
+ if(isMac()){if(watcher){const old=watcher;watcher=null;try{await old.kill()}catch{}}watcher=null;return startMacWatcher()}
+ if(!isWin())return;try{if(watcher)await watcher.kill()}catch{}watcher=null;
  const vks=st.cfg.holdKeys.map(vkOf).filter(Boolean);if(!vks.length)return;
  try{await D.fs.writeFile(dir+'/hold.ps1',HOLD_PS,'utf8')}catch(e){return log('cannot write hold.ps1: '+e.message)}
  const out=wp(dir+'/hold.wav'),p=D.childProcess.spawn('powershell',['-NoProfile','-ExecutionPolicy','Bypass','-File',wp(dir+'/hold.ps1'),'-Keys',vks.join(','),'-Out',out,'-Flag',wp(dir+'/state.flag'),'-Mic',st.cfg.mic||'default','-Lock',st.cfg.hands===false?'0':'1']);watcher=p;micsTmp=[];wReady=false;wErr='';let buf='';
@@ -610,7 +640,9 @@ async function nativeMic(){const sp=dir+'/rec.ps1',out=wp(dir+'/native.wav');awa
  if(!seen.includes('recording'))throw new Error(err.slice(0,160)||'Windows recorder did not start');
  return {stop:async()=>{await p.stdin.write('\n');await Promise.race([done,bad]);const bytes=await D.fs.readFile(out);return {bytes,secs:Math.max(0,(bytes.length-44)/32000)}}}}
 async function micStart(){try{return await webMic()}catch(e){if(isWin()&&full){return await nativeMic()}throw e}}
-async function webMic(){const s=await navigator.mediaDevices.getUserMedia({audio:{channelCount:1,echoCancellation:true,noiseSuppression:true}});
+async function webMic(){let audio={channelCount:1,echoCancellation:true,noiseSuppression:true};
+ if(isMac()&&st.cfg.mic){try{const ds=await navigator.mediaDevices.enumerateDevices();const d=ds.find(x=>x.kind==='audioinput'&&x.label===st.cfg.mic);if(d)audio={...audio,deviceId:{exact:d.deviceId}}}catch{}}
+ let s;try{s=await navigator.mediaDevices.getUserMedia({audio})}catch(e){if(isMac()&&audio.deviceId){delete audio.deviceId;s=await navigator.mediaDevices.getUserMedia({audio})}else throw e}
  const ac=new AudioContext();const src=ac.createMediaStreamSource(s);const sp=ac.createScriptProcessor(4096,1,1);const buf=[];
  sp.onaudioprocess=e=>buf.push(new Float32Array(e.inputBuffer.getChannelData(0)));
  an=ac.createAnalyser();an.fftSize=1024;src.connect(an);src.connect(sp);sp.connect(ac.destination);
@@ -638,8 +670,8 @@ async function start(fromClick){const c=st.cfg;
  if(c.engine==='builtin'){if(!dict){toast('Built-in dictation only works inside Claude. Pick another engine in Settings.');return}
   finals='';liveTxt='';const p=dict.start();phase='rec';ui();p.catch(e=>{phase='idle';ui();toast(e?.code==='not_granted'||/not_granted/.test(e)?'Microphone access was declined.':'Could not start dictation.')});return}
  if(!engineOk){$('[data-v=settings]').click();toast('Finish engine setup first.');return}
- try{phase='rec';t0=performance.now();ui();rec=await micStart();draw()}catch(e){phase='idle';ui();toast('Microphone unavailable: '+e.message)}}
-async function stop(){const c=st.cfg;phase='busy';ui();
+ try{phase='rec';t0=performance.now();recStopRequested=false;ui();if(c.engine!=='builtin')recPending=true;rec=await micStart();if(c.engine!=='builtin')recPending=false;if(recStopRequested){recStopRequested=false;stop();return}draw()}catch(e){recPending=false;phase='idle';ui();toast('Microphone unavailable: '+e.message)}}
+async function stop(){const c=st.cfg;if(recPending){recStopRequested=true;return}if(c.engine!=='builtin'&&!rec){phase='idle';ui();return}phase='busy';ui();
  try{let raw='',secs=0;
   if(c.engine==='builtin'){secs=(performance.now()-t0)/1000;await dict.stop();raw=(finals+' '+liveTxt).trim()}
   else{const w=await rec.stop();rec=null;secs=w.secs;if(secs<.4){phase='idle';ui();toast('Too short — hold on a moment longer.');return}setState('Transcribing…');raw=await transcribe(w)}
@@ -664,7 +696,9 @@ async function ai(prompt,big){try{const t=await groqChat(prompt,big);if(t)return
  if(!sample)return null;try{const r=await sample(prompt,{modelTier:'quick'});return r.text.trim()}catch(e){if(e?.code==='not_granted')sample=null;console.warn(e);return null}}
 async function grabSelection(){if(!full)return '';try{let cmd;
  if(isWin())cmd=`powershell -NoProfile -STA -Command "Set-Clipboard -Value ' ';Add-Type -AssemblyName System.Windows.Forms;[System.Windows.Forms.SendKeys]::SendWait('^c');Start-Sleep -Milliseconds 180;Get-Clipboard -Raw"`;
- else if(plat==='darwin')cmd=`printf ' ' | pbcopy; osascript -e 'tell application "System Events" to keystroke "c" using command down'; sleep 0.2; pbpaste`;
+ else if(plat==='darwin'){let exe='';try{exe=await D.helperPath()}catch{}
+  if(exe)cmd=`printf ' ' | pbcopy; '${exe.replace(/'/g,"'\\''")}' --copy`;
+  else cmd=`printf ' ' | pbcopy; osascript -e 'tell application "System Events" to keystroke "c" using command down'; sleep 0.2; pbpaste`}
  else cmd=`xdotool key ctrl+c; sleep 0.2; xclip -o -selection clipboard`;
  const r=await D.childProcess.exec(cmd,{timeout:8000});return r.stdout.trim()}catch{return ''}}
 const SMART='Also: if the speaker corrects themselves ("actually", "I mean", "no wait", "scratch that"), keep only the corrected version. If they list things with number or sequence words ("one … two …", "first … second …"), format them as a numbered list with one item per line. Keep the tokens [[NL]] and [[NP]] exactly as written.';
@@ -692,10 +726,16 @@ async function paste(text){if(isWin()){try{const f=dir+'/out.txt';await D.fs.wri
  await D.fs.writeFile(dir+'/paste.ps1',PASTE_PS,'utf8');
  const r=await D.childProcess.exec(`powershell -NoProfile -STA -ExecutionPolicy Bypass -File "${wp(dir+'/paste.ps1')}" -F "${wp(f)}"`,{timeout:15000});
  if(r.code!==0)throw new Error((r.stderr||'exit '+r.code).slice(0,200));log('pasted '+text.length+' chars');return true}
- catch(e){toast('Paste failed: '+String(e.message||e).slice(0,160));return false}}return pasteOld(text)}
+ catch(e){toast('Paste failed: '+String(e.message||e).slice(0,160));return false}}
+ if(isMac()){try{const f=dir+'/out.txt';await D.fs.writeFile(f,text,'utf8');
+  if(watcher){const res=new Promise(r=>{pendingPaste=r;setTimeout(()=>r('timeout'),4000)});await watcher.stdin.write('P:'+f+'\n');const l=await res;pendingPaste=null;if(l==='pasted'){log('pasted '+text.length+' chars');return true}log('fast paste failed ('+l+'), using fallback')}
+  return await pasteOld(text)}catch(e){toast('Paste failed: '+String(e.message||e).slice(0,160));return false}}
+ return pasteOld(text)}
 async function pasteOld(text){try{const f=dir+'/out.txt';await D.fs.writeFile(f,text,'utf8');let cmd;
  if(isWin())cmd=`powershell -NoProfile -STA -Command "Set-Clipboard -Value ([IO.File]::ReadAllText('${wp(f).replace(/'/g,"''")}'));Add-Type -AssemblyName System.Windows.Forms;Start-Sleep -Milliseconds 80;[System.Windows.Forms.SendKeys]::SendWait('^v')"`;
- else if(plat==='darwin')cmd=`pbcopy < "${f}" && osascript -e 'tell application "System Events" to keystroke "v" using command down'`;
+ else if(plat==='darwin'){let exe='';try{exe=await D.helperPath()}catch{}
+  if(exe)cmd=`'${exe.replace(/'/g,"'\\''")}' --paste '${f.replace(/'/g,"'\\''")}'`;
+  else cmd=`pbcopy < "${f}" && osascript -e 'tell application "System Events" to keystroke "v" using command down'`}
  else cmd=`xclip -selection clipboard < "${f}" && xdotool key ctrl+v`;
  const r=await D.childProcess.exec(cmd,{timeout:10000});if(r.code!==0)throw new Error(r.stderr||'paste failed');return true}
  catch(e){toast('Copied to history, but paste failed: '+(e.message||e).slice(0,140));return false}}
@@ -718,13 +758,15 @@ async function regHotkey(){if(!D?.globalShortcut)return;try{if(regKey)await D.gl
  const ok=await D.globalShortcut.register(st.cfg.hotkey,()=>toggle());regKey=ok?st.cfg.hotkey:'';if(!ok)toast('That hotkey is taken. Try another in Settings.')}catch(e){toast('Hotkey not set: '+e.message)}status()}
 async function perms(){if(!D?.permissions){$('#perms').innerHTML='<span>Desktop app not installed</span>';return}
  const p=await D.permissions.state().catch(()=>({}));full=p['full-access']==='granted';
+ if(isMac()){let ms='?';try{ms=await D.media?.status()}catch{}
+  $('#perms').innerHTML=`<span>full access: ${full?'granted':'?'}</span><span>microphone: ${esc(ms)}</span><span>key listener: ${wReady?'ready':'not yet'}</span>`;return}
  $('#perms').innerHTML=['full-access'].map(k=>`<span>${esc(k.replace('-',' '))}: ${esc(p[k]||'?')}</span>`).join('')}
-async function grant(){try{await D.permissions.request(['full-access'])}catch(e){toast('Permission request failed: '+e.message)}await boot2()}
+async function grant(){try{if(isMac()){await D.media?.askMic?.();await D.media?.openSettings?.('accessibility')}else await D.permissions.request(['full-access'])}catch(e){toast('Permission request failed: '+e.message)}await boot2()}
 async function boot2(){try{plat=await D.os.platform()}catch{}await perms();
  if(!full&&D?.permissions){try{await D.permissions.request(['full-access']);await perms()}catch(e){log('permission prompt: '+e.message)}}if(full){try{home=(await D.os.homedir()).replace(/\\/g,'/');dir=home+'/.voxa';await D.fs.mkdir(dir,{recursive:true});$('#dirLbl').textContent='Data folder: '+dir;await load();bindSettings();renderChips();renderRows();renderRecent()}catch(e){console.error(e)}}
  await startWatcher();startOverlay();showKey();setTray();status()}
 $('#permBtn').onclick=()=>D?.permissions?grant():toast('Install the desktop app first.');
-$('#manageBtn').onclick=()=>D?.permissions?D.permissions.manage().then(boot2).catch(e=>toast(e.message)):toast('Install the desktop app first.');
+$('#manageBtn').onclick=()=>isMac()?D?.media?.openSettings?.('accessibility').then(()=>D.media.openSettings('input')).catch(e=>toast(e.message)):D?.permissions?D.permissions.manage().then(boot2).catch(e=>toast(e.message)):toast('Install the desktop app first.');
 $('#openDir').onclick=()=>full?D.shell.openPath(dir).catch(e=>toast(e.message)):toast('Needs desktop access.');
 $('#testPaste').onclick=()=>{if(!full)return toast('Needs desktop access.');toast('Click into another app — pasting in 3 seconds…');setTimeout(()=>paste('Hello from Voxa 👋'),3000)};
 

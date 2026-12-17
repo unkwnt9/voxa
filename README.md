@@ -25,10 +25,22 @@ Closing the window keeps Voxa running in the system tray. Right-click the tray i
 
 Voxa runs on your PC. Audio is sent to Groq only to be transcribed, using your own key.
 
+## macOS
+
+This fork adds a native macOS (Apple Silicon) port:
+
+1. Build: `npm install && npm run dist:mac` → produces `dist/Voxa-1.1.0-arm64.dmg`.
+2. Drag **Voxa** into Applications and open it.
+3. First launch: allow **Microphone** when prompted, then open **System Settings → Privacy & Security → Accessibility** and turn on **Voxa** so the global talk key and paste work. If listed, also enable **Input Monitoring**. Voxa connects automatically once allowed.
+4. Paste a Groq key in Settings (or pick Local Whisper with your own command) and hold **Control + Option** to dictate.
+
+The macOS port uses a small Swift helper (`helper/main.swift`, compiled to `bin/voxa-keys` by `scripts/build-helper.sh`) for the global key listener and paste/copy/enter events, plus an Electron overlay pill while recording. The build script ad-hoc signs the app.
+
 ## Build it yourself
 
 ```
 npm install
 npm start          # run
-npm run dist       # build (run on Windows)
+npm run dist       # build for Windows (run on Windows)
+npm run dist:mac   # build for macOS arm64 (run on macOS)
 ```

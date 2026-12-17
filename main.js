@@ -1,22 +1,69 @@
-const { app, BrowserWindow, Tray, Menu, ipcMain, shell, nativeImage } = require('electron');
+const { app, BrowserWindow, Tray, Menu, ipcMain, shell, nativeImage, systemPreferences, screen, session } = require('electron');
 const path = require('path'), fs = require('fs'), os = require('os'), cp = require('child_process');
 if (!app.requestSingleInstanceLock()) { app.quit(); return; }
-let win, tray, quitting = false;
+const isMac = process.platform === 'darwin';
+let win, tray, overlayWin, quitting = false;
 const procs = new Map(); let pid = 0;
 
 function show() { if (!win) return; win.show(); win.focus(); }
 app.on('second-instance', show);
+app.on('activate', show);
 
-app.whenReady().then(() => {
+function helperPath() {
+  if (app.isPackaged) return path.join(process.resourcesPath, 'bin', 'voxa-keys');
+  return path.join(__dirname, 'bin', 'voxa-keys');
+}
+
+function placeOverlay() {
+  if (!overlayWin) return;
+  const wa = screen.getPrimaryDisplay().workArea;
+  overlayWin.setPosition(Math.round(wa.x + (wa.width - 152) / 2), Math.round(wa.y + wa.height - 42 - 28));
+}
+
+function createOverlay() {
+  if (!isMac) return;
+  overlayWin = new BrowserWindow({
+    width: 152, height: 42, frame: false, transparent: true, resizable: false, movable: false,
+    show: false, skipTaskbar: true, hasShadow: false, focusable: false, alwaysOnTop: true,
+    webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: false, nodeIntegration: false, sandbox: false }
+  });
+  overlayWin.setAlwaysOnTop(true, 'screen-saver');
+  overlayWin.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true });
+  overlayWin.setIgnoreMouseEvents(true);
+  overlayWin.loadFile(path.join(__dirname, 'overlay.html'));
+  overlayWin.on('close', e => { if (!quitting) { e.preventDefault(); overlayWin.hide(); } });
+}
+
+app.whenReady().then(async () => {
+  if (isMac) {
+    session.defaultSession.setPermissionRequestHandler((_wc, permission, cb) => {
+      cb(permission === 'media' || permission === 'audioCapture');
+    });
+    try {
+      if (systemPreferences.getMediaAccessStatus('microphone') !== 'granted') {
+        systemPreferences.askForMediaAccess('microphone').catch(() => {});
+      }
+    } catch {}
+    Menu.setApplicationMenu(Menu.buildFromTemplate([
+      { label: 'Voxa', submenu: [
+        { role: 'about' }, { type: 'separator' }, { role: 'hide' }, { role: 'hideOthers' }, { role: 'unhide' },
+        { type: 'separator' }, { label: 'Quit Voxa', accelerator: 'Cmd+Q', click: () => { quitting = true; app.quit(); } }
+      ] },
+      { role: 'editMenu' }, { role: 'windowMenu' }
+    ]));
+  }
   win = new BrowserWindow({
     width: 1040, height: 720, minWidth: 380, minHeight: 560, title: 'Voxa', autoHideMenuBar: true,
     icon: path.join(__dirname, 'tray.png'),
     webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: false, nodeIntegration: false, sandbox: false }
   });
-  win.setMenu(null);
+  if (!isMac) win.setMenu(null);
   win.loadFile(path.join(__dirname, 'index.html'));
   win.on('close', e => { if (!quitting) { e.preventDefault(); win.hide(); } });
-  tray = new Tray(nativeImage.createFromPath(path.join(__dirname, 'tray.png')));
+  createOverlay();
+  let trayImg = nativeImage.createFromPath(path.join(__dirname, 'tray.png'));
+  if (isMac) trayImg = trayImg.resize({ width: 18, height: 18 });
+  tray = new Tray(trayImg);
   tray.setToolTip('Voxa — hold your talk key to dictate');
   tray.setContextMenu(Menu.buildFromTemplate([
     { label: 'Open Voxa', click: show },
@@ -38,6 +85,40 @@ ipcMain.handle('os.platform', () => process.platform === 'win32' ? 'win32' : pro
 ipcMain.handle('os.homedir', () => os.homedir());
 ipcMain.handle('shell.openPath', async (_, p) => { const r = await shell.openPath(norm(p)); if (r) throw new Error(r); return true; });
 ipcMain.handle('win.show', () => { show(); return true; });
+ipcMain.handle('helper:path', () => helperPath());
+ipcMain.handle('media:askMic', async () => {
+  if (!isMac) return 'granted';
+  try { return (await systemPreferences.askForMediaAccess('microphone')) ? 'granted' : 'denied'; } catch { return systemPreferences.getMediaAccessStatus('microphone'); }
+});
+ipcMain.handle('media:micStatus', async () => {
+  if (!isMac) return 'granted';
+  try { return systemPreferences.getMediaAccessStatus('microphone'); } catch { return 'unknown'; }
+});
+ipcMain.handle('media:openSettings', async (_, pane) => {
+  const panes = {
+    accessibility: 'x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility',
+    input: 'x-apple.systempreferences:com.apple.preference.security?Privacy_ListenEvent',
+    microphone: 'x-apple.systempreferences:com.apple.preference.security?Privacy_Microphone'
+  };
+  const url = panes[pane || 'accessibility'];
+  if (url) await shell.openExternal(url);
+  return true;
+});
+ipcMain.handle('overlay:set', (_, v) => {
+  if (!overlayWin || overlayWin.isDestroyed()) return true;
+  const state = v === 'rec' || v === 'busy' ? v : 'idle';
+  try {
+    if (state === 'idle') {
+      overlayWin.webContents.send('overlay-state', 'idle');
+      overlayWin.hide();
+    } else {
+      placeOverlay();
+      if (!overlayWin.isVisible()) overlayWin.showInactive();
+      overlayWin.webContents.send('overlay-state', state);
+    }
+  } catch {}
+  return true;
+});
 ipcMain.handle('exec', (_, cmd, o) => new Promise(res => {
   cp.exec(cmd, { timeout: (o && o.timeout) || 60000, windowsHide: true, maxBuffer: 64 * 1024 * 1024 }, (err, stdout, stderr) => {
     res({ stdout: stdout || '', stderr: stderr || '', code: err ? (typeof err.code === 'number' ? err.code : 1) : 0 });
