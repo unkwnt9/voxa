@@ -34,7 +34,7 @@ This fork adds a native macOS (Apple Silicon) port:
 3. First launch: allow **Microphone** when prompted, then open **System Settings → Privacy & Security → Accessibility** and turn on **Voxa** so the global talk key and paste work. If listed, also enable **Input Monitoring**. Voxa connects automatically once allowed.
 4. Paste a Groq key in Settings (or pick Local Whisper with your own command) and hold **Control + Option** to dictate.
 
-The macOS port uses a small Swift helper (`helper/main.swift`, compiled to `bin/voxa-keys` by `scripts/build-helper.sh`) for the global key listener and paste/copy/enter events, plus an Electron overlay pill while recording. The build script ad-hoc signs the app.
+The macOS port uses a small Swift helper (`helper/main.swift`, compiled to `bin/voxa-keys` by `scripts/build-helper.sh`) for the global key listener and paste/copy/enter events, plus an Electron overlay pill while recording. The build script ad-hoc signs the app. The window uses the native macOS hidden-inset title bar (traffic lights) and requires Electron 45+. Dictation audio is recorded as 24 kbps Opus when using Groq so uploads are ~10x smaller, and Groq calls reuse a keep-alive connection for lower latency.
 
 ## Build it yourself
 

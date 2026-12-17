@@ -26,6 +26,7 @@ const desktop = {
   shell: { openPath: p => inv('shell.openPath', p) },
   permissions: { state: async k => (k ? 'denied' : { 'full-access': 'granted' }), request: noop, manage: noop },
   helperPath: () => inv('helper:path'),
+  ai: { warm: k => inv('ai.warm', k), chat: o => inv('ai.chat', o), transcribe: o => inv('ai.transcribe', o) },
   media: { askMic: () => inv('media:askMic'), status: () => inv('media:micStatus'), openSettings: p => inv('media:openSettings', p) },
   overlay: { set: v => inv('overlay:set', v) },
   window: { show: () => inv('win.show'), setOptions: noop },

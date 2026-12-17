@@ -28,8 +28,11 @@ input[type=checkbox]{accent-color:#ff2e93}
 </style>
 </head>
 <body>
+<script>if(navigator.platform.startsWith('Mac'))document.documentElement.classList.add('mac')</script>
 <style>
 .app{display:grid;grid-template-columns:220px minmax(0,1fr);min-height:100vh}
+.mac .side{padding-top:52px}
+.mac .side .brand{padding-top:2px}
 .side{background:var(--plane);padding:22px 14px;display:flex;flex-direction:column;gap:4px;app-region:drag}
 .side *{app-region:no-drag}
 .brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:20px;padding:4px 10px 18px}
@@ -314,11 +317,14 @@ $('#snipAdd').onsubmit=e=>{e.preventDefault();st.snips.unshift({trigger:$('#sTri
 function bindSettings(){const c=st.cfg;
  for(const k of ['engine','groqKey','localCmd','lang','wake'])$('#'+k).value=c[k];
  $('#customTxt').value=c.custom;$('#autoPaste').checked=c.autoPaste;$('#aiClean').checked=c.aiClean;$('#notify').checked=c.notify;$('#hands').checked=c.hands!==false;$('#wakeEx').textContent=c.wake;
- for(const k of ['engine','groqKey','localCmd','lang','wake'])$('#'+k).onchange=()=>{c[k]=$('#'+k).value.trim();save();$('#wakeEx').textContent=c.wake;status()};
+ for(const k of ['engine','groqKey','localCmd','lang','wake'])$('#'+k).onchange=()=>{c[k]=$('#'+k).value.trim();save();$('#wakeEx').textContent=c.wake;warmAI();status()};
  
  $('#customTxt').onchange=()=>{c.custom=$('#customTxt').value;save()};
  for(const k of ['autoPaste','aiClean','notify'])$('#'+k).onchange=()=>{c[k]=$('#'+k).checked;save()};$('#hands').onchange=()=>{c.hands=$('#hands').checked;save();startWatcher()}
  $('#micSel').onchange=()=>{c.mic=$('#micSel').value;save();startWatcher()};$('#micRef').onclick=()=>{if(isMac()){navigator.mediaDevices.getUserMedia({audio:true}).then(s=>{s.getTracks().forEach(t=>t.stop());refreshMics()}).catch(e=>toast('Microphone unavailable: '+e.message))}else startWatcher()};renderMics()}
+
+let warmedKey='';
+function warmAI(){const k=st.cfg.groqKey;if(!D?.ai?.warm||!k||warmedKey===k)return;warmedKey=k;D.ai.warm(k).catch(()=>{})}
 
 /* ---------- status / banner ---------- */
 function status(){const c=st.cfg;let ok=false,lbl='';
@@ -643,9 +649,19 @@ async function micStart(){try{return await webMic()}catch(e){if(isWin()&&full){r
 async function webMic(){let audio={channelCount:1,echoCancellation:true,noiseSuppression:true};
  if(isMac()&&st.cfg.mic){try{const ds=await navigator.mediaDevices.enumerateDevices();const d=ds.find(x=>x.kind==='audioinput'&&x.label===st.cfg.mic);if(d)audio={...audio,deviceId:{exact:d.deviceId}}}catch{}}
  let s;try{s=await navigator.mediaDevices.getUserMedia({audio})}catch(e){if(isMac()&&audio.deviceId){delete audio.deviceId;s=await navigator.mediaDevices.getUserMedia({audio})}else throw e}
- const ac=new AudioContext();const src=ac.createMediaStreamSource(s);const sp=ac.createScriptProcessor(4096,1,1);const buf=[];
+ const ac=new AudioContext();const src=ac.createMediaStreamSource(s);an=ac.createAnalyser();an.fftSize=1024;src.connect(an);
+ const t0=performance.now();
+ // Groq only needs the audio bytes: Opus is ~10x smaller than 16 kHz WAV, which makes uploads much faster.
+ if(st.cfg.engine==='groq'&&typeof MediaRecorder!=='undefined'){try{
+  const mime=['audio/webm;codecs=opus','audio/ogg;codecs=opus','audio/mp4'].find(m=>MediaRecorder.isTypeSupported(m))||'';
+  const mr=new MediaRecorder(s,{...(mime?{mimeType:mime}:{}),audioBitsPerSecond:24000});const chunks=[];
+  mr.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};mr.start(250);
+  return {stop:async()=>{const done=new Promise(r=>mr.onstop=r);try{mr.stop()}catch{};await done;s.getTracks().forEach(t=>t.stop());try{src.disconnect()}catch{};try{await ac.close()}catch{};an=null;
+   const blob=new Blob(chunks,{type:mr.mimeType||mime||'audio/webm'});const bytes=new Uint8Array(await blob.arrayBuffer());const ext=blob.type.includes('ogg')?'ogg':blob.type.includes('mp4')?'m4a':'webm';
+   return {bytes,secs:Math.max(.1,(performance.now()-t0)/1000),ext,mime:blob.type}}}}catch(e){console.warn('opus recorder unavailable',e)}}
+ const sp=ac.createScriptProcessor(4096,1,1);const buf=[];
  sp.onaudioprocess=e=>buf.push(new Float32Array(e.inputBuffer.getChannelData(0)));
- an=ac.createAnalyser();an.fftSize=1024;src.connect(an);src.connect(sp);sp.connect(ac.destination);
+ src.connect(sp);sp.connect(ac.destination);
  return {stop:async()=>{s.getTracks().forEach(t=>t.stop());sp.disconnect();src.disconnect();const r=ac.sampleRate;await ac.close();an=null;return toWav(buf,r)}}}
 function toWav(chunks,rate){const len=chunks.reduce((a,c)=>a+c.length,0),all=new Float32Array(len);let o=0;for(const c of chunks){all.set(c,o);o+=c.length}
  const ratio=rate/16000,n=Math.floor(len/ratio),pcm=new Int16Array(n);
@@ -654,8 +670,9 @@ function toWav(chunks,rate){const len=chunks.reduce((a,c)=>a+c.length,0),all=new
  w(0,'RIFF');v.setUint32(4,36+n*2,true);w(8,'WAVE');w(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,16000,true);v.setUint32(28,32000,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n*2,true);
  new Uint8Array(b,44).set(new Uint8Array(pcm.buffer));return {bytes:new Uint8Array(b),secs:n/16000}}
 const wp=p=>isWin()?p.replace(/\//g,'\\'):p;
-async function transcribe(wav){const c=st.cfg;let f=wav.path;if(!f){f=dir+'/rec.wav';await D.fs.writeFile(f,wav.bytes)}
+async function transcribe(wav){const c=st.cfg;let f=wav.path;if(!f){f=dir+'/rec.'+(wav.ext||'wav');await D.fs.writeFile(f,wav.bytes)}
  if(c.engine==='groq'){const hint=st.dict.map(d=>d.to).join(', ').replace(/[^\w ,.\-]/g,'').slice(0,400);
+  if(D.ai?.transcribe){const out=await D.ai.transcribe({key:c.groqKey,path:f,mime:wav.mime,lang:c.lang!=='auto'?c.lang:'',prompt:hint});if(!out)throw new Error('Groq returned an empty transcript');return out}
   const lang=c.lang!=='auto'?` -F "language=${c.lang}"`:'';
   const cmd=`curl -s -S -X POST https://api.groq.com/openai/v1/audio/transcriptions -H "Authorization: Bearer ${c.groqKey}" -F "model=whisper-large-v3-turbo" -F "response_format=text"${lang} -F "prompt=${hint}" -F "file=@${wp(f)}"`;
   const r=await D.childProcess.exec(cmd,{timeout:60000});const out=r.stdout.trim();
@@ -685,8 +702,9 @@ function applyDict(s){for(const d of st.dict){if(!d.from)continue;s=s.replace(ne
 function applySnips(s){for(const n of st.snips){if(!n.trigger)continue;const re=new RegExp('\\b'+n.trigger.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'\\b[.!]?','gi');s=s.replace(re,n.text)}return s}
 function basic(s){s=s.replace(FILL,'').replace(/\s+([,.!?])/g,'$1').replace(/\s{2,}/g,' ').trim();if(!s)return s;s=s[0].toUpperCase()+s.slice(1);if(!/[.!?]$/.test(s))s+='.';return s}
 const fails={};
-async function groqChat(prompt,big){const c=st.cfg,model=big?'openai/gpt-oss-120b':'openai/gpt-oss-20b';
+async function groqChat(prompt,big){const c=st.cfg,model='openai/gpt-oss-120b';
  if(c.engine!=='groq'||!full||!/^[A-Za-z0-9_\-]{20,}$/.test(c.groqKey)||(fails[model]||0)>=2)return null;
+ if(D.ai?.chat){const t=await D.ai.chat({key:c.groqKey,model,prompt,maxTokens:big?1400:800});if(t)return t.trim();fails[model]=(fails[model]||0)+1;throw new Error('empty reply from Groq')}
  const f=dir+'/chat.json';await D.fs.writeFile(f,JSON.stringify({model,temperature:0.2,reasoning_effort:'low',max_completion_tokens:2000,messages:[{role:'user',content:prompt}]}),'utf8');
  const r=await D.childProcess.exec(`curl -s -S -X POST https://api.groq.com/openai/v1/chat/completions -H "Authorization: Bearer ${c.groqKey}" -H "Content-Type: application/json" --data-binary "@${wp(f)}"`,{timeout:25000});
  let j;try{j=JSON.parse(r.stdout)}catch{fails[model]=(fails[model]||0)+1;throw new Error('bad reply from Groq')}
@@ -762,7 +780,7 @@ async function perms(){if(!D?.permissions){$('#perms').innerHTML='<span>Desktop 
   $('#perms').innerHTML=`<span>full access: ${full?'granted':'?'}</span><span>microphone: ${esc(ms)}</span><span>key listener: ${wReady?'ready':'not yet'}</span>`;return}
  $('#perms').innerHTML=['full-access'].map(k=>`<span>${esc(k.replace('-',' '))}: ${esc(p[k]||'?')}</span>`).join('')}
 async function grant(){try{if(isMac()){await D.media?.askMic?.();await D.media?.openSettings?.('accessibility')}else await D.permissions.request(['full-access'])}catch(e){toast('Permission request failed: '+e.message)}await boot2()}
-async function boot2(){try{plat=await D.os.platform()}catch{}await perms();
+async function boot2(){try{plat=await D.os.platform()}catch{}await perms();warmAI();
  if(!full&&D?.permissions){try{await D.permissions.request(['full-access']);await perms()}catch(e){log('permission prompt: '+e.message)}}if(full){try{home=(await D.os.homedir()).replace(/\\/g,'/');dir=home+'/.voxa';await D.fs.mkdir(dir,{recursive:true});$('#dirLbl').textContent='Data folder: '+dir;await load();bindSettings();renderChips();renderRows();renderRecent()}catch(e){console.error(e)}}
  await startWatcher();startOverlay();showKey();setTray();status()}
 $('#permBtn').onclick=()=>D?.permissions?grant():toast('Install the desktop app first.');

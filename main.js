@@ -54,9 +54,12 @@ app.whenReady().then(async () => {
   }
   win = new BrowserWindow({
     width: 1040, height: 720, minWidth: 380, minHeight: 560, title: 'Voxa', autoHideMenuBar: true,
+    show: false, backgroundColor: '#0b0a0b', roundedCorners: true,
+    ...(isMac ? { titleBarStyle: 'hiddenInset', trafficLightPosition: { x: 16, y: 18 } } : {}),
     icon: path.join(__dirname, 'tray.png'),
     webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: false, nodeIntegration: false, sandbox: false }
   });
+  win.once('ready-to-show', () => win.show());
   if (!isMac) win.setMenu(null);
   win.loadFile(path.join(__dirname, 'index.html'));
   win.on('close', e => { if (!quitting) { e.preventDefault(); win.hide(); } });
@@ -103,6 +106,50 @@ ipcMain.handle('media:openSettings', async (_, pane) => {
   const url = panes[pane || 'accessibility'];
   if (url) await shell.openExternal(url);
   return true;
+});
+const GROQ = 'https://api.groq.com/openai/v1';
+ipcMain.handle('ai.warm', async (_, key) => {
+  try { await fetch(GROQ + '/models', { headers: { Authorization: 'Bearer ' + key } }); } catch {}
+  return true;
+});
+ipcMain.handle('ai.chat', async (_, o) => {
+  const body = JSON.stringify({
+    model: o.model || 'openai/gpt-oss-120b',
+    temperature: o.temperature ?? 0.2,
+    reasoning_effort: 'low',
+    max_completion_tokens: o.maxTokens || 900,
+    messages: [{ role: 'user', content: o.prompt }]
+  });
+  const r = await fetch(GROQ + '/chat/completions', {
+    method: 'POST',
+    headers: { Authorization: 'Bearer ' + o.key, 'Content-Type': 'application/json' },
+    body
+  });
+  const text = await r.text();
+  if (!r.ok) { let m = text; try { m = JSON.parse(text).error?.message || text; } catch {} throw new Error(String(m).slice(0, 200)); }
+  let j; try { j = JSON.parse(text); } catch { throw new Error('bad reply from Groq'); }
+  const t = j.choices?.[0]?.message?.content;
+  if (!t) throw new Error('empty reply from Groq');
+  return t.trim();
+});
+ipcMain.handle('ai.transcribe', async (_, o) => {
+  const buf = await fs.promises.readFile(norm(o.path));
+  const type = o.mime || 'audio/wav';
+  const ext = type.includes('ogg') ? 'ogg' : type.includes('mp4') ? 'm4a' : type.includes('webm') ? 'webm' : 'wav';
+  const fd = new FormData();
+  fd.append('model', 'whisper-large-v3-turbo');
+  fd.append('response_format', 'text');
+  if (o.lang) fd.append('language', o.lang);
+  if (o.prompt) fd.append('prompt', o.prompt);
+  fd.append('file', new Blob([buf], { type }), 'rec.' + ext);
+  const r = await fetch(GROQ + '/audio/transcriptions', {
+    method: 'POST',
+    headers: { Authorization: 'Bearer ' + o.key },
+    body: fd
+  });
+  const text = await r.text();
+  if (!r.ok) throw new Error(String(text).slice(0, 200) || 'Groq request failed');
+  return text.trim();
 });
 ipcMain.handle('overlay:set', (_, v) => {
   if (!overlayWin || overlayWin.isDestroyed()) return true;
