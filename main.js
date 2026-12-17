@@ -1,5 +1,13 @@
 const { app, BrowserWindow, Tray, Menu, ipcMain, shell, nativeImage, systemPreferences, screen, session } = require('electron');
 const path = require('path'), fs = require('fs'), os = require('os'), cp = require('child_process');
+// Long-lived connections to Groq: each TLS handshake costs seconds on high-latency links.
+let gfetch = fetch, FormDataImpl = FormData;
+try {
+  const u = require('undici');
+  u.setGlobalDispatcher(new u.Agent({ keepAliveTimeout: 600000, keepAliveMaxTimeout: 600000, connections: 4, connect: { timeout: 30000 } }));
+  gfetch = u.fetch;
+  FormDataImpl = u.FormData;
+} catch {}
 if (!app.requestSingleInstanceLock()) { app.quit(); return; }
 const isMac = process.platform === 'darwin';
 let win, tray, overlayWin, quitting = false;
@@ -109,7 +117,7 @@ ipcMain.handle('media:openSettings', async (_, pane) => {
 });
 const GROQ = 'https://api.groq.com/openai/v1';
 ipcMain.handle('ai.warm', async (_, key) => {
-  try { await fetch(GROQ + '/models', { headers: { Authorization: 'Bearer ' + key } }); } catch {}
+  try { await gfetch(GROQ + '/models', { headers: { Authorization: 'Bearer ' + key } }); } catch {}
   return true;
 });
 ipcMain.handle('ai.chat', async (_, o) => {
@@ -120,7 +128,7 @@ ipcMain.handle('ai.chat', async (_, o) => {
     max_completion_tokens: o.maxTokens || 900,
     messages: [{ role: 'user', content: o.prompt }]
   });
-  const r = await fetch(GROQ + '/chat/completions', {
+  const r = await gfetch(GROQ + '/chat/completions', {
     method: 'POST',
     headers: { Authorization: 'Bearer ' + o.key, 'Content-Type': 'application/json' },
     body
@@ -136,13 +144,13 @@ ipcMain.handle('ai.transcribe', async (_, o) => {
   const buf = await fs.promises.readFile(norm(o.path));
   const type = o.mime || 'audio/wav';
   const ext = type.includes('ogg') ? 'ogg' : type.includes('mp4') ? 'm4a' : type.includes('webm') ? 'webm' : 'wav';
-  const fd = new FormData();
+  const fd = new FormDataImpl();
   fd.append('model', 'whisper-large-v3-turbo');
   fd.append('response_format', 'text');
   if (o.lang) fd.append('language', o.lang);
   if (o.prompt) fd.append('prompt', o.prompt);
   fd.append('file', new Blob([buf], { type }), 'rec.' + ext);
-  const r = await fetch(GROQ + '/audio/transcriptions', {
+  const r = await gfetch(GROQ + '/audio/transcriptions', {
     method: 'POST',
     headers: { Authorization: 'Bearer ' + o.key },
     body: fd

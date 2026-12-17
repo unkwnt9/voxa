@@ -69,5 +69,8 @@
   "devDependencies": {
     "electron": "^45.8.1",
     "electron-builder": "^26.18.0"
+  },
+  "dependencies": {
+    "undici": "^8.14.1"
   }
 }
