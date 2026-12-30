@@ -88,14 +88,18 @@ enum TextProcessing {
 
     static func wakePrefix(for wake: String) -> String {
         let w = wake.filter { $0.isLetter || $0.isNumber }
-        return "\\s*(hey|ok|okay)[,]?\\s+" + NSRegularExpression.escapedPattern(for: w) + "[,.!]?\\s*"
+        let escaped = NSRegularExpression.escapedPattern(for: w)
+        // Accept "Hey Voxa, ...", "OK Voxa ..." and "Voxa, ..." while ignoring
+        // ordinary sentences that merely start with the wake word.
+        return "\\s*(?:(?:hey|ok|okay)[,]?\\s+" + escaped + "|" + escaped + "[,.!])[,.!]?\\s*"
     }
 
     static func stripWake(_ raw: String, wake: String) -> String? {
         guard let re = try? NSRegularExpression(pattern: wakePrefix(for: wake), options: [.caseInsensitive]) else { return nil }
         let range = NSRange(raw.startIndex..., in: raw)
         guard let m = re.firstMatch(in: raw, range: range), let r = Range(m.range, in: raw) else { return nil }
-        return String(raw[r.upperBound...]).trimmingCharacters(in: .whitespacesAndNewlines)
+        let instruction = String(raw[r.upperBound...]).trimmingCharacters(in: .whitespacesAndNewlines)
+        return instruction.isEmpty ? nil : instruction
     }
 
     static func cleanupPrompt(mode: DictationMode, custom: String, dict: [DictionaryItem], text: String) -> String {

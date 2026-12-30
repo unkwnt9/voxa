@@ -61,6 +61,7 @@ final class DictationStore: ObservableObject {
         }
         keyMonitor.onDown = { [weak self] in self?.keyDown() }
         keyMonitor.onUp = { [weak self] in self?.keyUp() }
+        keyMonitor.onHotkey = { [weak self] in self?.toggleByButton() }
         refreshPermissions()
         let timer = Timer(timeInterval: 0.7, repeats: true) { [weak self] _ in
             Task { @MainActor [weak self] in self?.refreshPermissions() }
@@ -277,8 +278,10 @@ final class DictationStore: ObservableObject {
     private func transcribe(url: URL) async throws -> String {
         switch cfg.engine {
         case .groq:
-            let hint = dict.map { $0.to }.joined(separator: ", ")
+            let wakeHint = "Hey \(cfg.wake)"
+            let terms = ([wakeHint] + dict.map { $0.to }).joined(separator: ", ")
                 .replacingOccurrences(of: "[^A-Za-z0-9 ,.\\-]", with: "", options: .regularExpression)
+            let hint = terms
             let lang = cfg.lang == "auto" ? "" : cfg.lang
             return try await GroqClient.transcribe(key: cfg.groqKey, file: url, mime: "audio/wav", lang: lang, prompt: String(hint.prefix(400)))
         case .local:
@@ -323,12 +326,21 @@ final class DictationStore: ObservableObject {
         var enter = false
         if let instruction = TextProcessing.stripWake(raw, wake: cfg.wake) {
             stateText = "Thinking…"
-            let selection = PasteHelper.copySelection()
-            let prompt = TextProcessing.commandPrompt(instruction: instruction, selection: selection.isEmpty ? nil : selection)
-            guard let result = await ai(prompt, maxTokens: 1400) else {
+            guard cfg.engine == .groq, engineOK else {
                 phase = .idle
                 stateText = "Ready to listen"
-                showToast("Command Mode needs a Groq key and connection.")
+                showToast("Command Mode needs the Groq engine and a Groq key.")
+                return
+            }
+            let selection = PasteHelper.copySelection()
+            let prompt = TextProcessing.commandPrompt(instruction: instruction, selection: selection.isEmpty ? nil : selection)
+            let result: String
+            do {
+                result = try await GroqClient.chat(key: cfg.groqKey, prompt: prompt, maxTokens: 1400)
+            } catch {
+                phase = .idle
+                stateText = "Ready to listen"
+                showToast("Command Mode failed: \(error.localizedDescription)")
                 return
             }
             out = result

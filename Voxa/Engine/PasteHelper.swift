@@ -36,10 +36,17 @@ enum PasteHelper {
 
     static func copySelection() -> String {
         let pb = NSPasteboard.general
+        let sentinel = "voxa-copy-\(UUID().uuidString)"
         pb.clearContents()
-        pb.setString(" ", forType: .string)
+        pb.setString(sentinel, forType: .string)
         postKey(8, flags: .maskCommand) // C
-        usleep(220000)
-        return (pb.string(forType: .string) ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+        let deadline = Date().addingTimeInterval(0.65)
+        while Date() < deadline {
+            usleep(30000)
+            if let s = pb.string(forType: .string), s != sentinel {
+                return s.trimmingCharacters(in: .whitespacesAndNewlines)
+            }
+        }
+        return ""
     }
 }

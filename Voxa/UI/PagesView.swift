@@ -363,7 +363,7 @@ struct SettingsPage: View {
                 section("Talk key") {
                     fieldBlock(
                         store.capturingKeys ? "Press your keys now…" : "Keys: \(store.keyLabel)",
-                        detail: "Click the button, then hold the key or combo you want to talk with (for example Control + Option) and let go. Hold to talk, release to paste. Tap twice to lock hands-free."
+                        detail: "Click the button, then hold the key or combo you want to talk with (for example Control + Option) and let go. Hold to talk, release to paste. Tap twice to lock hands-free. ⌘⇧Space toggles dictation anytime."
                     ) {
                         HStack(spacing: 8) {
                             Button(store.capturingKeys ? "Press keys…" : "Change talk key") {
@@ -398,7 +398,7 @@ struct SettingsPage: View {
                 section("Permissions") {
                     HStack(spacing: 8) {
                         statusChip(store.accessibilityReady ? "Accessibility ready" : "Accessibility needed", good: store.accessibilityReady)
-                        statusChip(store.listenTrusted ? "Input Monitoring ready" : "Input Monitoring needed", good: store.listenTrusted)
+                        statusChip(store.listenerReady ? "Key listener ready" : (store.listenTrusted ? "Starting key listener" : "Input Monitoring needed"), good: store.listenerReady)
                         statusChip(store.micAuthorized ? "Microphone ready" : "Microphone needed", good: store.micAuthorized)
                         Spacer()
                     }
@@ -409,12 +409,14 @@ struct SettingsPage: View {
                             Label("Open Accessibility", systemImage: "hand.raised")
                         }
                         .buttonStyle(VoxaTintedButtonStyle(tint: .voxaPink, compact: true))
-                        Button {
-                            store.requestInputMonitoring()
-                        } label: {
-                            Label("Open Input Monitoring", systemImage: "keyboard")
+                        if store.accessibilityReady && !store.listenerReady {
+                            Button {
+                                store.requestInputMonitoring()
+                            } label: {
+                                Label("Open Input Monitoring", systemImage: "keyboard")
+                            }
+                            .buttonStyle(VoxaTintedButtonStyle(tint: .voxaPink, compact: true))
                         }
-                        .buttonStyle(VoxaTintedButtonStyle(tint: .voxaPink, compact: true))
                         Button {
                             store.requestMicrophone()
                         } label: {
@@ -529,6 +531,15 @@ final class KeyCaptureNSView: NSView {
             onCommit(ordered)
             ordered.removeAll()
         }
+    }
+
+    override func performKeyEquivalent(with event: NSEvent) -> Bool {
+        // Capture Command-based combos instead of letting the menu swallow them.
+        if event.type == .keyDown {
+            keyDown(with: event)
+            return true
+        }
+        return false
     }
 
     override func keyUp(with event: NSEvent) {
