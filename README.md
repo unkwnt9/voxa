@@ -25,16 +25,16 @@ Closing the window keeps Voxa running in the system tray. Right-click the tray i
 
 Voxa runs on your PC. Audio is sent to Groq only to be transcribed, using your own key.
 
-## macOS
+## macOS (native Swift / Xcode app)
 
-This fork adds a native macOS (Apple Silicon) port:
+The macOS app is a native SwiftUI/Xcode project (`Voxa.xcodeproj`, generated from `project.yml` with `xcodegen`) with a Liquid Glass shell matching Viper, Toadboard and Gator — transparent window, native `.glassEffect`, Hooey display face and a minimalist single-surface layout.
 
-1. Build: `npm install && npm run dist:mac` → produces `dist/Voxa-1.1.0-arm64.dmg`.
+1. Build: `scripts/make_dmg.sh` (or `xcodegen generate && xcodebuild -project Voxa.xcodeproj -scheme Voxa -configuration Release build`) → produces `dist/Voxa-1.2.0-arm64.dmg`.
 2. Drag **Voxa** into Applications and open it.
-3. First launch: allow **Microphone** when prompted, then open **System Settings → Privacy & Security → Accessibility** and turn on **Voxa** so the global talk key and paste work. If listed, also enable **Input Monitoring**. Voxa connects automatically once allowed.
-4. Paste a Groq key in Settings (or pick Local Whisper with your own command) and hold **Control + Option** to dictate.
+3. First launch: click **Change talk key** in Settings if you want a different combo, allow **Microphone** when prompted, and open **System Settings → Privacy & Security → Accessibility** to turn on **Voxa** (the app also has an **Open Accessibility** button). It connects automatically once allowed.
+4. Paste a Groq key in Settings (or pick Local Whisper with your own command) and hold **Control + Option** to dictate. Double-tap to lock hands-free; release/tap to stop.
 
-The macOS port uses a small Swift helper (`helper/main.swift`, compiled to `bin/voxa-keys` by `scripts/build-helper.sh`) for the global key listener and paste/copy/enter events, plus an Electron overlay pill while recording. The build script ad-hoc signs the app. The window uses the native macOS hidden-inset title bar (traffic lights) and requires Electron 45+. Dictation audio is recorded as 24 kbps Opus when using Groq so uploads are ~10x smaller, and Groq calls reuse a keep-alive connection for lower latency.
+Requires macOS 26+ (Apple Silicon) for Liquid Glass APIs. The Electron app remains the Windows build (`npm run dist`). The earlier Electron-based macOS build is still available via `npm run dist:mac`.
 
 ## Build it yourself
 

@@ -1,0 +1,421 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		073B4223D4C0B80BEE752A8E /* icon.icns in Resources */ = {isa = PBXBuildFile; fileRef = D029250DA9A144495007535E /* icon.icns */; };
+		20F9FB7FBEB5823DE35B00C3 /* MainWindowController.swift in Sources */ = {isa = PBXBuildFile; fileRef = E7D7A2554EEE098A48F7EA16 /* MainWindowController.swift */; };
+		2F52309A0CF630FA083BAB1A /* OverlayPanelController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 38659872EBB138F54A5A70A2 /* OverlayPanelController.swift */; };
+		3059ED5758CA1ADD954D5594 /* HooeyDEMO-Regular.otf in Resources */ = {isa = PBXBuildFile; fileRef = DC8535E98180340E36B28560 /* HooeyDEMO-Regular.otf */; };
+		3FE2259326E0B587214DAA26 /* StatusItemController.swift in Sources */ = {isa = PBXBuildFile; fileRef = B40181F03AD6D20EDFA18701 /* StatusItemController.swift */; };
+		4E2593993B66F8FABD6A3C98 /* PagesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1F4BE6CB920298550904BEB2 /* PagesView.swift */; };
+		6030B99B855EA829201FA5C4 /* KeyMonitor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 03FD5D0FCCA49ECCCD96E27D /* KeyMonitor.swift */; };
+		6E269815CDE9298423E8CFB9 /* DesignSystem.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4280000E66C3F46F66D05E3A /* DesignSystem.swift */; };
+		82D34F08A5F60D53D8BFD8E6 /* TextProcessing.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A54A5E15FBE6BB8BA868A4A /* TextProcessing.swift */; };
+		8E1030403594284166D4B23C /* DictationStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4879177DEE0441478C43F0A0 /* DictationStore.swift */; };
+		AF79F56B12886C138509A47A /* Models.swift in Sources */ = {isa = PBXBuildFile; fileRef = 42C23EE1F8C6136BCD2C616F /* Models.swift */; };
+		B8A74C1597EF243F153EFDB1 /* AudioRecorder.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5E38FBC00B1B30CB5F1FBD16 /* AudioRecorder.swift */; };
+		BB36CBBDF58E2BCFC6B50789 /* VoxaApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 172B80DA3FD834C46E61F94A /* VoxaApp.swift */; };
+		C7B370360BFB8C8EA7C30533 /* PasteHelper.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1FB58C62539D05BCCD489772 /* PasteHelper.swift */; };
+		D1F7A11A7BA4FC4DDF3D13EE /* GroqClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 601306424FFA6832C4A12803 /* GroqClient.swift */; };
+		E1C55FF7B46C00642B64D1E3 /* HomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D9DC2188911D45F3111DB670 /* HomeView.swift */; };
+		E68DC63F532BC53E89B1A674 /* RootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C6534B1C40460511532EBE35 /* RootView.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		03FD5D0FCCA49ECCCD96E27D /* KeyMonitor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeyMonitor.swift; sourceTree = "<group>"; };
+		0A54A5E15FBE6BB8BA868A4A /* TextProcessing.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TextProcessing.swift; sourceTree = "<group>"; };
+		172B80DA3FD834C46E61F94A /* VoxaApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VoxaApp.swift; sourceTree = "<group>"; };
+		1F4BE6CB920298550904BEB2 /* PagesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PagesView.swift; sourceTree = "<group>"; };
+		1FB58C62539D05BCCD489772 /* PasteHelper.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PasteHelper.swift; sourceTree = "<group>"; };
+		38659872EBB138F54A5A70A2 /* OverlayPanelController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OverlayPanelController.swift; sourceTree = "<group>"; };
+		4280000E66C3F46F66D05E3A /* DesignSystem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DesignSystem.swift; sourceTree = "<group>"; };
+		42C23EE1F8C6136BCD2C616F /* Models.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Models.swift; sourceTree = "<group>"; };
+		4879177DEE0441478C43F0A0 /* DictationStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DictationStore.swift; sourceTree = "<group>"; };
+		5E38FBC00B1B30CB5F1FBD16 /* AudioRecorder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AudioRecorder.swift; sourceTree = "<group>"; };
+		601306424FFA6832C4A12803 /* GroqClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GroqClient.swift; sourceTree = "<group>"; };
+		B40181F03AD6D20EDFA18701 /* StatusItemController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatusItemController.swift; sourceTree = "<group>"; };
+		C19EC1FC8BBC2C5090B92A07 /* Voxa.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Voxa.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		C6534B1C40460511532EBE35 /* RootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootView.swift; sourceTree = "<group>"; };
+		D029250DA9A144495007535E /* icon.icns */ = {isa = PBXFileReference; lastKnownFileType = image.icns; path = icon.icns; sourceTree = "<group>"; };
+		D9DC2188911D45F3111DB670 /* HomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeView.swift; sourceTree = "<group>"; };
+		DC8535E98180340E36B28560 /* HooeyDEMO-Regular.otf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "HooeyDEMO-Regular.otf"; sourceTree = "<group>"; };
+		E7D7A2554EEE098A48F7EA16 /* MainWindowController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MainWindowController.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXGroup section */
+		077E3F347FF065DAFCEA80E5 /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				DC8535E98180340E36B28560 /* HooeyDEMO-Regular.otf */,
+				D029250DA9A144495007535E /* icon.icns */,
+			);
+			path = Resources;
+			sourceTree = "<group>";
+		};
+		0B932771A56C954F1878081A /* App */ = {
+			isa = PBXGroup;
+			children = (
+				E7D7A2554EEE098A48F7EA16 /* MainWindowController.swift */,
+				38659872EBB138F54A5A70A2 /* OverlayPanelController.swift */,
+				B40181F03AD6D20EDFA18701 /* StatusItemController.swift */,
+				172B80DA3FD834C46E61F94A /* VoxaApp.swift */,
+			);
+			path = App;
+			sourceTree = "<group>";
+		};
+		1D21D1D46F5ACBE89EA488D3 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				C19EC1FC8BBC2C5090B92A07 /* Voxa.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		74CFE5762112A090EBD2557C /* Model */ = {
+			isa = PBXGroup;
+			children = (
+				4879177DEE0441478C43F0A0 /* DictationStore.swift */,
+				42C23EE1F8C6136BCD2C616F /* Models.swift */,
+			);
+			path = Model;
+			sourceTree = "<group>";
+		};
+		9249E884094B66284B6A2609 = {
+			isa = PBXGroup;
+			children = (
+				B400D1AF80996024A55C9E00 /* Voxa */,
+				1D21D1D46F5ACBE89EA488D3 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		96B8006F2A559C3AAD207032 /* Engine */ = {
+			isa = PBXGroup;
+			children = (
+				5E38FBC00B1B30CB5F1FBD16 /* AudioRecorder.swift */,
+				601306424FFA6832C4A12803 /* GroqClient.swift */,
+				03FD5D0FCCA49ECCCD96E27D /* KeyMonitor.swift */,
+				1FB58C62539D05BCCD489772 /* PasteHelper.swift */,
+				0A54A5E15FBE6BB8BA868A4A /* TextProcessing.swift */,
+			);
+			path = Engine;
+			sourceTree = "<group>";
+		};
+		AF9C450FE148B7CC1BA230CD /* UI */ = {
+			isa = PBXGroup;
+			children = (
+				4280000E66C3F46F66D05E3A /* DesignSystem.swift */,
+				D9DC2188911D45F3111DB670 /* HomeView.swift */,
+				1F4BE6CB920298550904BEB2 /* PagesView.swift */,
+				C6534B1C40460511532EBE35 /* RootView.swift */,
+			);
+			path = UI;
+			sourceTree = "<group>";
+		};
+		B400D1AF80996024A55C9E00 /* Voxa */ = {
+			isa = PBXGroup;
+			children = (
+				0B932771A56C954F1878081A /* App */,
+				96B8006F2A559C3AAD207032 /* Engine */,
+				74CFE5762112A090EBD2557C /* Model */,
+				077E3F347FF065DAFCEA80E5 /* Resources */,
+				AF9C450FE148B7CC1BA230CD /* UI */,
+			);
+			path = Voxa;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		B62AF9BEC07F62865F6884DF /* Voxa */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 421E37603AAF990BD2F23C6E /* Build configuration list for PBXNativeTarget "Voxa" */;
+			buildPhases = (
+				D0F4E56FAB7461C1DD85A0BE /* Sources */,
+				1C65F4ED2DF173BBE6FC13F5 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = Voxa;
+			packageProductDependencies = (
+			);
+			productName = Voxa;
+			productReference = C19EC1FC8BBC2C5090B92A07 /* Voxa.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		651310AD574A8568847D3933 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 2700;
+				TargetAttributes = {
+					B62AF9BEC07F62865F6884DF = {
+						DevelopmentTeam = "";
+						ProvisioningStyle = Manual;
+					};
+				};
+			};
+			buildConfigurationList = 4757A76DB3684EC9611C59EF /* Build configuration list for PBXProject "Voxa" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = 9249E884094B66284B6A2609;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 1D21D1D46F5ACBE89EA488D3 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				B62AF9BEC07F62865F6884DF /* Voxa */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		1C65F4ED2DF173BBE6FC13F5 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				3059ED5758CA1ADD954D5594 /* HooeyDEMO-Regular.otf in Resources */,
+				073B4223D4C0B80BEE752A8E /* icon.icns in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		D0F4E56FAB7461C1DD85A0BE /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				B8A74C1597EF243F153EFDB1 /* AudioRecorder.swift in Sources */,
+				6E269815CDE9298423E8CFB9 /* DesignSystem.swift in Sources */,
+				8E1030403594284166D4B23C /* DictationStore.swift in Sources */,
+				D1F7A11A7BA4FC4DDF3D13EE /* GroqClient.swift in Sources */,
+				E1C55FF7B46C00642B64D1E3 /* HomeView.swift in Sources */,
+				6030B99B855EA829201FA5C4 /* KeyMonitor.swift in Sources */,
+				20F9FB7FBEB5823DE35B00C3 /* MainWindowController.swift in Sources */,
+				AF79F56B12886C138509A47A /* Models.swift in Sources */,
+				2F52309A0CF630FA083BAB1A /* OverlayPanelController.swift in Sources */,
+				4E2593993B66F8FABD6A3C98 /* PagesView.swift in Sources */,
+				C7B370360BFB8C8EA7C30533 /* PasteHelper.swift in Sources */,
+				E68DC63F532BC53E89B1A674 /* RootView.swift in Sources */,
+				3FE2259326E0B587214DAA26 /* StatusItemController.swift in Sources */,
+				82D34F08A5F60D53D8BFD8E6 /* TextProcessing.swift in Sources */,
+				BB36CBBDF58E2BCFC6B50789 /* VoxaApp.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		0C6596031AC1056098B5062B /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_IDENTITY = "-";
+				CODE_SIGN_STYLE = Manual;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEAD_CODE_STRIPPING = YES;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				DEVELOPMENT_TEAM = "";
+				ENABLE_DEBUG_DYLIB = NO;
+				ENABLE_HARDENED_RUNTIME = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				MACOSX_DEPLOYMENT_TARGET = 26.0;
+				MARKETING_VERSION = 1.2.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				PROVISIONING_PROFILE_SPECIFIER = "";
+				SDKROOT = macosx;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		39716133858053DFE5A08882 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = Voxa/Voxa.entitlements;
+				COMBINE_HIDPI_IMAGES = YES;
+				INFOPLIST_FILE = Voxa/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = app.voxa.dictation;
+				PRODUCT_NAME = Voxa;
+				SDKROOT = macosx;
+			};
+			name = Debug;
+		};
+		8694459D4CD17EF12CAF9BB4 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_IDENTITY = "-";
+				CODE_SIGN_STYLE = Manual;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEAD_CODE_STRIPPING = YES;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				DEVELOPMENT_TEAM = "";
+				ENABLE_DEBUG_DYLIB = NO;
+				ENABLE_HARDENED_RUNTIME = NO;
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				MACOSX_DEPLOYMENT_TARGET = 26.0;
+				MARKETING_VERSION = 1.2.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				PROVISIONING_PROFILE_SPECIFIER = "";
+				SDKROOT = macosx;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+		A5ADB25AF5F15BFBF8D5AEA7 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = Voxa/Voxa.entitlements;
+				COMBINE_HIDPI_IMAGES = YES;
+				INFOPLIST_FILE = Voxa/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = app.voxa.dictation;
+				PRODUCT_NAME = Voxa;
+				SDKROOT = macosx;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		421E37603AAF990BD2F23C6E /* Build configuration list for PBXNativeTarget "Voxa" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				39716133858053DFE5A08882 /* Debug */,
+				A5ADB25AF5F15BFBF8D5AEA7 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		4757A76DB3684EC9611C59EF /* Build configuration list for PBXProject "Voxa" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				0C6596031AC1056098B5062B /* Debug */,
+				8694459D4CD17EF12CAF9BB4 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 651310AD574A8568847D3933 /* Project object */;
+}

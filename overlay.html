@@ -3,14 +3,29 @@
 <head>
 <meta charset="utf-8">
 <style>
-html,body{margin:0;background:transparent;overflow:hidden;user-select:none;-webkit-user-select:none}
-#pill{width:152px;height:42px;border-radius:21px;background:#111110;display:flex;align-items:center;padding:0 14px;gap:12px;box-sizing:border-box;opacity:0;transition:opacity .15s}
-#pill.on{opacity:1}
-#ico{width:26px;height:26px;border-radius:50%;background:#ff2e93;display:grid;place-items:center;flex:none}
-#ico i{display:block;width:2.5px;height:4px;background:#111110;border-radius:2px;box-shadow:-3.6px 0 0 #111110,3.6px 0 0 #111110}
+html,body{margin:0;background:transparent;overflow:hidden;user-select:none;-webkit-user-select:none;width:192px;height:64px}
+body{display:grid;place-items:center}
+#pill{
+  width:156px;height:44px;border-radius:22px;display:flex;align-items:center;padding:0 12px;gap:11px;box-sizing:border-box;
+  opacity:0;transform:translateY(6px) scale(.96);transition:opacity .18s cubic-bezier(.22,1,.36,1),transform .22s cubic-bezier(.22,1,.36,1);
+  background:linear-gradient(180deg,rgba(52,34,44,.72),rgba(22,14,20,.80));
+  border:1px solid rgba(255,255,255,.22);
+  box-shadow:0 8px 22px rgba(0,0,0,.42),0 0 0 .5px rgba(0,0,0,.35),0 0 20px rgba(255,46,147,.22),inset 0 1px 0 rgba(255,255,255,.30);
+  -webkit-backdrop-filter:blur(26px) saturate(180%);backdrop-filter:blur(26px) saturate(180%);
+}
+#pill.on{opacity:1;transform:none}
+#pill.busy{box-shadow:0 8px 22px rgba(0,0,0,.42),0 0 0 .5px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.26)}
+#ico{
+  width:26px;height:26px;border-radius:50%;flex:none;display:grid;place-items:center;
+  background:linear-gradient(150deg,#ff7ab8,#ff2e93 55%,#b3125f);
+  box-shadow:0 3px 10px rgba(255,46,147,.45),inset 0 1px 0 rgba(255,255,255,.5);
+}
+#ico i{display:block;width:2.5px;height:4px;background:#1a0812;border-radius:2px;box-shadow:-3.6px 0 0 #1a0812,3.6px 0 0 #1a0812}
+#pill.busy #ico{background:linear-gradient(150deg,rgba(255,255,255,.34),rgba(255,255,255,.16));box-shadow:0 3px 8px rgba(0,0,0,.25),inset 0 1px 0 rgba(255,255,255,.35)}
+#pill.busy #ico i,#pill.busy #ico i::before,#pill.busy #ico i::after{background:rgba(255,255,255,.72);box-shadow:-3.6px 0 0 rgba(255,255,255,.72),3.6px 0 0 rgba(255,255,255,.72)}
 #bars{display:flex;align-items:center;gap:4px;height:26px;flex:1}
-#bars span{display:block;width:4px;border-radius:2px;background:#ff2e93;height:4px}
-#pill.busy #bars span{background:#969691}
+#bars span{display:block;width:4px;border-radius:2px;background:linear-gradient(180deg,#ff8cc6,#ff2e93);height:4px;box-shadow:0 0 6px rgba(255,46,147,.45)}
+#pill.busy #bars span{background:rgba(255,255,255,.45);box-shadow:none}
 </style>
 </head>
 <body>

@@ -22,17 +22,19 @@ function helperPath() {
   return path.join(__dirname, 'bin', 'voxa-keys');
 }
 
+const OVERLAY_W = 192, OVERLAY_H = 64;
 function placeOverlay() {
   if (!overlayWin) return;
   const wa = screen.getPrimaryDisplay().workArea;
-  overlayWin.setPosition(Math.round(wa.x + (wa.width - 152) / 2), Math.round(wa.y + wa.height - 42 - 28));
+  overlayWin.setPosition(Math.round(wa.x + (wa.width - OVERLAY_W) / 2), Math.round(wa.y + wa.height - OVERLAY_H - 18));
 }
 
 function createOverlay() {
   if (!isMac) return;
   overlayWin = new BrowserWindow({
-    width: 152, height: 42, frame: false, transparent: true, resizable: false, movable: false,
+    width: OVERLAY_W, height: OVERLAY_H, frame: false, transparent: true, resizable: false, movable: false,
     show: false, skipTaskbar: true, hasShadow: false, focusable: false, alwaysOnTop: true,
+    vibrancy: 'hud', visualEffectState: 'active',
     webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: false, nodeIntegration: false, sandbox: false }
   });
   overlayWin.setAlwaysOnTop(true, 'screen-saver');
@@ -62,8 +64,10 @@ app.whenReady().then(async () => {
   }
   win = new BrowserWindow({
     width: 1040, height: 720, minWidth: 380, minHeight: 560, title: 'Voxa', autoHideMenuBar: true,
-    show: false, backgroundColor: '#0b0a0b', roundedCorners: true,
-    ...(isMac ? { titleBarStyle: 'hiddenInset', trafficLightPosition: { x: 16, y: 18 } } : {}),
+    show: false, roundedCorners: true,
+    ...(isMac
+      ? { transparent: true, vibrancy: 'under-window', visualEffectState: 'active', backgroundColor: '#00000000', titleBarStyle: 'hiddenInset', trafficLightPosition: { x: 16, y: 18 } }
+      : { backgroundColor: '#0e0a0d' }),
     icon: path.join(__dirname, 'tray.png'),
     webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: false, nodeIntegration: false, sandbox: false }
   });

@@ -1,0 +1,18 @@
+# 0001 — Native SwiftUI macOS app with Liquid Glass shell
+
+**Status:** Accepted
+
+Voxa's macOS app is a native Swift/Xcode project (`Voxa.xcodeproj`, generated from `project.yml` with xcodegen) matching Viper, Toadboard and Gator: a transparent full-size-content window hosting a SwiftUI root that paints one `.glassEffect(.regular.tint(pink), in: RoundedRectangle(cornerRadius: 26))` panel over Viper's three-radial ambience wash, the bundled Hooey display face, hairline glass cards, tinted capsule buttons and neutral circle glass shortcuts. The interface is deliberately minimalist like Viper: one compact main surface with a header (brand, status subtitle, words-today metric), a single activity page and footer icon navigation instead of a persistent sidebar. The talk key is captured natively with a CGEvent tap, recording uses AVAudioRecorder, transcription/cleanup call Groq via URLSession or run a local command, and the recording pill is a non-activating `NSPanel` with `.glassEffect(... in: Capsule())`.
+
+The original Electron implementation (`index.html`, `overlay.html`, `main.js`) remains for the Windows build and shares the same pink Liquid Glass styling so both platforms look like one family. macOS rebuilds ship from `scripts/make_dmg.sh` as `dist/Voxa-<version>-arm64.dmg`.
+
+## Considered Options
+
+- Restyle the Electron app only — rejected because the user wants Voxa to be a real Xcode/Swift app like the rest of the suite and native `.glassEffect` matches the OS material exactly.
+- Keep the sidebar dashboard layout — rejected in favour of Viper's compact single-surface minimalism.
+
+## Consequences
+
+- macOS targets macOS 26+ to use Liquid Glass APIs unconditionally; no Electron runtime or Swift helper binary is needed on macOS.
+- Windows keeps the Electron app; data files differ per platform (`Application Support/Voxa` vs `~/.voxa`).
+- The talk-key listener requires Accessibility permission; Microphone permission is required for recording.
