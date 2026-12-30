@@ -65,6 +65,27 @@ enum SpeechEngine: String, CaseIterable, Identifiable, Codable {
     }
 }
 
+enum VoxaBackgroundStyle: String, CaseIterable, Identifiable, Codable {
+    case pink
+    case colorless
+
+    var id: String { rawValue }
+
+    var name: String {
+        switch self {
+        case .pink: return "Voxa Pink"
+        case .colorless: return "Colorless"
+        }
+    }
+
+    var detail: String {
+        switch self {
+        case .pink: return "Liquid glass with a soft pink ambience."
+        case .colorless: return "Pure clear glass, no colour wash."
+        }
+    }
+}
+
 struct VoxaConfig: Codable, Equatable {
     var engine: SpeechEngine = .groq
     var groqKey: String = ""
@@ -77,6 +98,31 @@ struct VoxaConfig: Codable, Equatable {
     var wake: String = "Voxa"
     var hands: Bool = true
     var holdKeys: [Int] = [59, 58] // Control + Option
+    var background: VoxaBackgroundStyle = .pink
+
+    private enum CodingKeys: String, CodingKey {
+        case engine, groqKey, localCmd, lang, mode, autoPaste, aiClean
+        case custom, wake, hands, holdKeys, background
+    }
+
+    init() {}
+
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        let defaults = VoxaConfig()
+        engine = try c.decodeIfPresent(SpeechEngine.self, forKey: .engine) ?? defaults.engine
+        groqKey = try c.decodeIfPresent(String.self, forKey: .groqKey) ?? defaults.groqKey
+        localCmd = try c.decodeIfPresent(String.self, forKey: .localCmd) ?? defaults.localCmd
+        lang = try c.decodeIfPresent(String.self, forKey: .lang) ?? defaults.lang
+        mode = try c.decodeIfPresent(DictationMode.self, forKey: .mode) ?? defaults.mode
+        autoPaste = try c.decodeIfPresent(Bool.self, forKey: .autoPaste) ?? defaults.autoPaste
+        aiClean = try c.decodeIfPresent(Bool.self, forKey: .aiClean) ?? defaults.aiClean
+        custom = try c.decodeIfPresent(String.self, forKey: .custom) ?? defaults.custom
+        wake = try c.decodeIfPresent(String.self, forKey: .wake) ?? defaults.wake
+        hands = try c.decodeIfPresent(Bool.self, forKey: .hands) ?? defaults.hands
+        holdKeys = try c.decodeIfPresent([Int].self, forKey: .holdKeys) ?? defaults.holdKeys
+        background = try c.decodeIfPresent(VoxaBackgroundStyle.self, forKey: .background) ?? defaults.background
+    }
 }
 
 struct HistoryEntry: Codable, Identifiable, Equatable {

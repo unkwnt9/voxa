@@ -61,11 +61,19 @@ struct BrandMark: View {
 
 /// Viper/Toadboard-style ambient colour wash behind the glass panel.
 struct VoxaAmbience: View {
+    var style: VoxaBackgroundStyle = .pink
+
     var body: some View {
         ZStack {
-            RadialGradient(colors: [Color.voxaPinkLight.opacity(0.17), .clear], center: .topLeading, startRadius: 10, endRadius: 420)
-            RadialGradient(colors: [Color.voxaPink.opacity(0.07), .clear], center: .center, startRadius: 20, endRadius: 460)
-            RadialGradient(colors: [Color.voxaPinkDeep.opacity(0.19), .clear], center: .bottomTrailing, startRadius: 10, endRadius: 470)
+            switch style {
+            case .pink:
+                RadialGradient(colors: [Color.voxaPinkLight.opacity(0.18), .clear], center: .topLeading, startRadius: 10, endRadius: 420)
+                RadialGradient(colors: [Color.voxaPink.opacity(0.08), .clear], center: .center, startRadius: 20, endRadius: 460)
+                RadialGradient(colors: [Color.voxaPinkDeep.opacity(0.20), .clear], center: .bottomTrailing, startRadius: 10, endRadius: 470)
+            case .colorless:
+                RadialGradient(colors: [Color.white.opacity(0.07), .clear], center: .topLeading, startRadius: 10, endRadius: 300)
+                RadialGradient(colors: [Color.white.opacity(0.04), .clear], center: .bottomTrailing, startRadius: 10, endRadius: 330)
+            }
         }
         .allowsHitTesting(false)
     }
@@ -77,11 +85,26 @@ extension View {
         self
             .background(
                 RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
-                    .fill(hovering ? Color.voxaCardHover : Color.voxaCard)
+                    .fill(
+                        LinearGradient(
+                            colors: hovering
+                                ? [Color.white.opacity(0.145), Color.white.opacity(0.085)]
+                                : [Color.white.opacity(0.095), Color.white.opacity(0.055)],
+                            startPoint: .topLeading,
+                            endPoint: .bottomTrailing
+                        )
+                    )
             )
             .overlay(
                 RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
-                    .strokeBorder(Color.white.opacity(hovering ? 0.22 : 0.11), lineWidth: 1)
+                    .strokeBorder(
+                        LinearGradient(
+                            colors: [Color.white.opacity(hovering ? 0.28 : 0.17), Color.white.opacity(0.06)],
+                            startPoint: .topLeading,
+                            endPoint: .bottomTrailing
+                        ),
+                        lineWidth: 1
+                    )
             )
     }
 
@@ -89,11 +112,24 @@ extension View {
         self
             .background(
                 RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
-                    .fill(Color.voxaCard)
+                    .fill(
+                        LinearGradient(
+                            colors: [Color.white.opacity(0.11), Color.white.opacity(0.055)],
+                            startPoint: .topLeading,
+                            endPoint: .bottomTrailing
+                        )
+                    )
             )
             .overlay(
                 RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
-                    .strokeBorder(Color.voxaHairline, lineWidth: 1)
+                    .strokeBorder(
+                        LinearGradient(
+                            colors: [Color.white.opacity(0.22), Color.white.opacity(0.07)],
+                            startPoint: .topLeading,
+                            endPoint: .bottomTrailing
+                        ),
+                        lineWidth: 1
+                    )
             )
     }
 

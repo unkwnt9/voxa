@@ -1,3 +1,4 @@
+import AppKit
 import ApplicationServices
 import Foundation
 
@@ -12,13 +13,28 @@ final class KeyMonitor {
     private var runLoopSource: CFRunLoopSource?
     private var retryTimer: Timer?
     private var wasActive = false
+    private var askedListenAccess = false
+    private var askedAccessibility = false
 
     var isReady: Bool { tap != nil }
     var isTrusted: Bool { AXIsProcessTrusted() }
+    var isListenTrusted: Bool { CGPreflightListenEventAccess() }
 
     static func promptAccessibility() {
         let opts = [kAXTrustedCheckOptionPrompt.takeUnretainedValue() as String: true] as CFDictionary
         _ = AXIsProcessTrustedWithOptions(opts)
+    }
+
+    static func openAccessibilitySettings() {
+        if let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility") {
+            NSWorkspace.shared.open(url)
+        }
+    }
+
+    static func openInputMonitoringSettings() {
+        if let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_ListenEvent") {
+            NSWorkspace.shared.open(url)
+        }
     }
 
     func setBindings(_ codes: [Int]) {
@@ -30,6 +46,10 @@ final class KeyMonitor {
 
     func start() {
         ensureTap()
+        if !isTrusted && !askedAccessibility {
+            askedAccessibility = true
+            Self.promptAccessibility()
+        }
         let timer = Timer(timeInterval: 0.6, repeats: true) { [weak self] _ in
             self?.ensureTap()
         }
@@ -57,6 +77,9 @@ final class KeyMonitor {
             runLoopSource = src
             CFRunLoopAddSource(CFRunLoopGetMain(), src, .commonModes)
             CGEvent.tapEnable(tap: t, enable: true)
+        } else if !askedListenAccess {
+            askedListenAccess = true
+            CGRequestListenEventAccess()
         }
     }
 

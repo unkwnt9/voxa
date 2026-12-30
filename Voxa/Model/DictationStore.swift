@@ -1,5 +1,6 @@
 import AppKit
 import Combine
+import CoreGraphics
 import Foundation
 
 @MainActor
@@ -17,6 +18,8 @@ final class DictationStore: ObservableObject {
     @Published var toast: String?
     @Published var page: VoxaPage = .home
     @Published var accessibilityReady = false
+    @Published var listenTrusted = false
+    @Published var listenerReady = false
     @Published var micAuthorized = false
     @Published var historyQuery = ""
     @Published var capturingKeys = false
@@ -25,6 +28,7 @@ final class DictationStore: ObservableObject {
     let keyMonitor = KeyMonitor()
 
     private var loading = true
+    private var permissionTimer: Timer?
     private var toastTask: Task<Void, Never>?
     private var locked = false
     private var downAt: Date?
@@ -58,6 +62,11 @@ final class DictationStore: ObservableObject {
         keyMonitor.onDown = { [weak self] in self?.keyDown() }
         keyMonitor.onUp = { [weak self] in self?.keyUp() }
         refreshPermissions()
+        let timer = Timer(timeInterval: 0.7, repeats: true) { [weak self] _ in
+            Task { @MainActor [weak self] in self?.refreshPermissions() }
+        }
+        RunLoop.main.add(timer, forMode: .common)
+        permissionTimer = timer
     }
 
     // MARK: - Persistence
@@ -85,16 +94,42 @@ final class DictationStore: ObservableObject {
     // MARK: - Permissions / status
 
     func refreshPermissions() {
-        accessibilityReady = keyMonitor.isTrusted
-        micAuthorized = AudioRecorder.authorizationStatus() == .authorized
+        let ax = keyMonitor.isTrusted
+        let listen = keyMonitor.isListenTrusted
+        let ready = keyMonitor.isReady
+        let mic = AudioRecorder.authorizationStatus() == .authorized
+        if accessibilityReady != ax { accessibilityReady = ax }
+        if listenTrusted != listen { listenTrusted = listen }
+        if listenerReady != ready { listenerReady = ready }
+        if micAuthorized != mic { micAuthorized = mic }
     }
+
+    var permissionOK: Bool { accessibilityReady && listenerReady }
 
     func requestAccessibility() {
         KeyMonitor.promptAccessibility()
+        KeyMonitor.openAccessibilitySettings()
         DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) { [weak self] in
             self?.refreshPermissions()
             self?.keyMonitor.start()
             self?.keyMonitor.setBindings(self?.cfg.holdKeys ?? [])
+        }
+    }
+
+    func requestInputMonitoring() {
+        _ = CGRequestListenEventAccess()
+        KeyMonitor.openInputMonitoringSettings()
+        keyMonitor.start()
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) { [weak self] in
+            self?.refreshPermissions()
+        }
+    }
+
+    func requestMissingPermission() {
+        if !accessibilityReady {
+            requestAccessibility()
+        } else if !listenerReady {
+            requestInputMonitoring()
         }
     }
 
@@ -115,6 +150,9 @@ final class DictationStore: ObservableObject {
 
     var statusLabel: String {
         if !accessibilityReady { return "Allow Accessibility to listen for your talk key" }
+        if !listenerReady {
+            return listenTrusted ? "Starting key listener…" : "Allow Input Monitoring to listen for your talk key"
+        }
         switch cfg.engine {
         case .groq: return engineOK ? "Groq Whisper ready" : "Add a Groq key in Settings"
         case .local: return engineOK ? "Local Whisper ready" : "Set a local command"
@@ -131,6 +169,7 @@ final class DictationStore: ObservableObject {
         case .busy: return "Working"
         case .idle:
             if !accessibilityReady { return "Waiting for Accessibility permission" }
+            if !listenerReady { return listenTrusted ? "Starting key listener" : "Waiting for Input Monitoring permission" }
             return StatusCopy.subtitle(history: history)
         }
     }

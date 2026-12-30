@@ -269,6 +269,58 @@ struct SettingsPage: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 14) {
+                section("Background") {
+                    HStack(spacing: 8) {
+                        ForEach(VoxaBackgroundStyle.allCases) { style in
+                            let selected = store.cfg.background == style
+                            Button {
+                                store.cfg.background = style
+                            } label: {
+                                HStack(spacing: 10) {
+                                    ZStack {
+                                        RoundedRectangle(cornerRadius: 10, style: .continuous)
+                                            .fill(style == .pink
+                                                  ? AnyShapeStyle(Color.voxaAccentGradient)
+                                                  : AnyShapeStyle(Color.white.opacity(0.07)))
+                                        RoundedRectangle(cornerRadius: 10, style: .continuous)
+                                            .strokeBorder(Color.white.opacity(0.30), lineWidth: 1)
+                                    }
+                                    .frame(width: 36, height: 36)
+
+                                    VStack(alignment: .leading, spacing: 2) {
+                                        Text(style.name)
+                                            .font(.system(size: 12.5, weight: .bold, design: .rounded))
+                                            .foregroundStyle(.white.opacity(0.95))
+                                        Text(style.detail)
+                                            .font(.system(size: 10.5, weight: .medium, design: .rounded))
+                                            .foregroundStyle(.white.opacity(0.48))
+                                            .multilineTextAlignment(.leading)
+                                            .fixedSize(horizontal: false, vertical: true)
+                                    }
+                                    Spacer(minLength: 4)
+                                    if selected {
+                                        Image(systemName: "checkmark.circle.fill")
+                                            .font(.system(size: 14, weight: .bold))
+                                            .foregroundStyle(Color.voxaPink)
+                                    }
+                                }
+                                .padding(.horizontal, 11)
+                                .padding(.vertical, 10)
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                                .background(
+                                    RoundedRectangle(cornerRadius: 15, style: .continuous)
+                                        .fill(selected ? Color.voxaPink.opacity(0.18) : Color.white.opacity(0.055))
+                                )
+                                .overlay(
+                                    RoundedRectangle(cornerRadius: 15, style: .continuous)
+                                        .strokeBorder(selected ? Color.voxaPink.opacity(0.65) : Color.white.opacity(0.11), lineWidth: 1)
+                                )
+                            }
+                            .buttonStyle(.plain)
+                        }
+                    }
+                }
+
                 section("Speech engine") {
                     VStack(alignment: .leading, spacing: 5) {
                         VoxaSegmentedPicker(options: SpeechEngine.allCases, selection: store.cfg.engine, title: { $0.name }) { engine in
@@ -346,6 +398,7 @@ struct SettingsPage: View {
                 section("Permissions") {
                     HStack(spacing: 8) {
                         statusChip(store.accessibilityReady ? "Accessibility ready" : "Accessibility needed", good: store.accessibilityReady)
+                        statusChip(store.listenTrusted ? "Input Monitoring ready" : "Input Monitoring needed", good: store.listenTrusted)
                         statusChip(store.micAuthorized ? "Microphone ready" : "Microphone needed", good: store.micAuthorized)
                         Spacer()
                     }
@@ -357,11 +410,25 @@ struct SettingsPage: View {
                         }
                         .buttonStyle(VoxaTintedButtonStyle(tint: .voxaPink, compact: true))
                         Button {
+                            store.requestInputMonitoring()
+                        } label: {
+                            Label("Open Input Monitoring", systemImage: "keyboard")
+                        }
+                        .buttonStyle(VoxaTintedButtonStyle(tint: .voxaPink, compact: true))
+                        Button {
                             store.requestMicrophone()
                         } label: {
                             Label("Allow Microphone", systemImage: "mic")
                         }
                         .buttonStyle(VoxaTintedButtonStyle(compact: true))
+                        Button {
+                            store.refreshPermissions()
+                        } label: {
+                            Label("Recheck", systemImage: "arrow.clockwise")
+                        }
+                        .buttonStyle(VoxaTintedButtonStyle(compact: true))
+                    }
+                    HStack(spacing: 6) {
                         Button {
                             NSWorkspace.shared.open(store.dataDir)
                         } label: {

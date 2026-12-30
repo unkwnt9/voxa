@@ -25,6 +25,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
         registerBundledFonts()
         installMainMenu()
+        terminateOtherInstances()
 
         let store = DictationStore()
         let args = ProcessInfo.processInfo.arguments
@@ -35,7 +36,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let status = StatusItemController(store: store)
         let overlay = OverlayPanelController(store: store)
         status.openWindow = { [weak self] in self?.showMainWindow() }
-        window.onClose = { NSApp.setActivationPolicy(.accessory) }
+        window.onClose = { [weak self] in
+            self?.statusController?.refresh()
+        }
 
         self.store = store
         self.windowController = window
@@ -45,9 +48,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         store.keyMonitor.setBindings(store.cfg.holdKeys)
         store.keyMonitor.start()
 
-        if ProcessInfo.processInfo.arguments.contains("--background") {
-            NSApp.setActivationPolicy(.accessory)
-        } else {
+        if !ProcessInfo.processInfo.arguments.contains("--background") {
             showMainWindow()
         }
         status.refresh()
@@ -67,9 +68,19 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     private func showMainWindow() {
-        NSApp.setActivationPolicy(.regular)
         windowController?.show()
         statusController?.refresh()
+    }
+
+    /// Ensures a fresh launch replaces an older copy instead of leaving two menu bar icons behind.
+    private func terminateOtherInstances() {
+        let currentPID = ProcessInfo.processInfo.processIdentifier
+        let bundleID = Bundle.main.bundleIdentifier
+        for app in NSWorkspace.shared.runningApplications {
+            guard app.processIdentifier != currentPID,
+                  app.bundleIdentifier == bundleID else { continue }
+            app.terminate()
+        }
     }
 
     private func registerBundledFonts() {

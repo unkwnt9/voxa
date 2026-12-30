@@ -6,6 +6,11 @@ struct HomeView: View {
     var body: some View {
         ScrollView {
             VStack(spacing: 12) {
+                if !store.permissionOK {
+                    permissionBanner
+                } else if !store.engineOK {
+                    engineBanner
+                }
                 hero
                 modeRow
                 usageCard
@@ -21,6 +26,97 @@ struct HomeView: View {
             .padding(.bottom, 4)
         }
         .scrollIndicators(.never)
+    }
+
+    private var permissionBanner: some View {
+        HStack(spacing: 11) {
+            ZStack {
+                Circle().fill(Color.voxaAmber.opacity(0.20))
+                Image(systemName: "hand.raised.fill")
+                    .font(.system(size: 13, weight: .bold))
+                    .foregroundStyle(Color.voxaAmber)
+            }
+            .frame(width: 32, height: 32)
+
+            VStack(alignment: .leading, spacing: 2) {
+                Text(store.accessibilityReady ? "One more permission" : "One step left")
+                    .font(.system(size: 12.5, weight: .bold, design: .rounded))
+                    .foregroundStyle(.white.opacity(0.95))
+                Text(store.accessibilityReady
+                     ? "Allow Input Monitoring so Voxa can hear \(store.keyLabel)."
+                     : "Allow Accessibility so Voxa can hear \(store.keyLabel) and paste for you.")
+                    .font(.system(size: 10.5, weight: .medium, design: .rounded))
+                    .foregroundStyle(.white.opacity(0.55))
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+
+            Spacer(minLength: 6)
+
+            Button {
+                store.requestMissingPermission()
+            } label: {
+                Label(store.accessibilityReady ? "Open Input Monitoring" : "Open Accessibility", systemImage: "gear")
+            }
+            .buttonStyle(VoxaPrimaryButtonStyle(compact: true))
+
+            Button("Recheck") {
+                store.refreshPermissions()
+            }
+            .buttonStyle(VoxaTintedButtonStyle(compact: true))
+        }
+        .padding(.horizontal, 13)
+        .padding(.vertical, 11)
+        .background(
+            RoundedRectangle(cornerRadius: 16, style: .continuous)
+                .fill(Color.voxaAmber.opacity(0.10))
+        )
+        .overlay(
+            RoundedRectangle(cornerRadius: 16, style: .continuous)
+                .strokeBorder(Color.voxaAmber.opacity(0.34), lineWidth: 1)
+        )
+    }
+
+    private var engineBanner: some View {
+        HStack(spacing: 11) {
+            ZStack {
+                Circle().fill(Color.voxaPink.opacity(0.20))
+                Image(systemName: "key.fill")
+                    .font(.system(size: 12, weight: .bold))
+                    .foregroundStyle(Color.voxaPink)
+            }
+            .frame(width: 32, height: 32)
+
+            VStack(alignment: .leading, spacing: 2) {
+                Text(store.cfg.engine == .groq ? "Add your Groq key" : "Set your local Whisper command")
+                    .font(.system(size: 12.5, weight: .bold, design: .rounded))
+                    .foregroundStyle(.white.opacity(0.95))
+                Text(store.cfg.engine == .groq
+                     ? "Free at console.groq.com → API Keys. Stored only on this Mac."
+                     : "Point Settings at any command that prints a transcript.")
+                    .font(.system(size: 10.5, weight: .medium, design: .rounded))
+                    .foregroundStyle(.white.opacity(0.55))
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+
+            Spacer(minLength: 6)
+
+            Button {
+                store.page = .settings
+            } label: {
+                Label("Open Settings", systemImage: "gearshape")
+            }
+            .buttonStyle(VoxaPrimaryButtonStyle(compact: true))
+        }
+        .padding(.horizontal, 13)
+        .padding(.vertical, 11)
+        .background(
+            RoundedRectangle(cornerRadius: 16, style: .continuous)
+                .fill(Color.voxaPink.opacity(0.10))
+        )
+        .overlay(
+            RoundedRectangle(cornerRadius: 16, style: .continuous)
+                .strokeBorder(Color.voxaPink.opacity(0.34), lineWidth: 1)
+        )
     }
 
     private var hero: some View {

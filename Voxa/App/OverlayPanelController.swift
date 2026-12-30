@@ -13,7 +13,7 @@ final class OverlayPanelController {
     private var cancellables = Set<AnyCancellable>()
 
     init(store: DictationStore) {
-        let size = NSSize(width: 192, height: 64)
+        let size = NSSize(width: 248, height: 128)
         let panel = OverlayPillPanel(
             contentRect: NSRect(origin: .zero, size: size),
             styleMask: [.borderless, .nonactivatingPanel],
@@ -64,7 +64,7 @@ final class OverlayPanelController {
         guard let visible = screen?.visibleFrame else { return }
         let size = panel.frame.size
         let x = visible.midX - size.width / 2
-        let y = visible.minY + 18
+        let y = visible.minY + 4
         panel.setFrameOrigin(NSPoint(x: x.rounded(), y: y.rounded()))
     }
 }
@@ -111,9 +111,10 @@ struct OverlayPillView: View {
                 lineWidth: 1
             )
         )
-        .shadow(color: store.phase == .recording ? Color.voxaPink.opacity(0.28) : Color.black.opacity(0.35), radius: 14, y: 6)
+        .shadow(color: store.phase == .recording ? Color.voxaPink.opacity(0.30) : Color.black.opacity(0.32), radius: 13, y: 6)
         .animation(.snappy(duration: 0.14), value: store.levels)
-        .frame(width: 192, height: 64)
+        // Generous transparent margin so the shadow fades inside the panel instead of clipping into a box.
+        .frame(width: 248, height: 128)
     }
 
     private var iconFill: AnyShapeStyle {
