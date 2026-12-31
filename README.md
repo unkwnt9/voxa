@@ -27,7 +27,7 @@ Voxa runs on your PC. Audio is sent to Groq only to be transcribed, using your o
 
 ## macOS (native Swift / Xcode app)
 
-The macOS app is a native SwiftUI/Xcode project (`Voxa.xcodeproj`, generated from `project.yml` with `xcodegen`) with a Liquid Glass shell matching Viper, Toadboard and Gator — transparent window, native `.glassEffect` on the shell, cards and controls (text fields stay dark inset boxes), Hooey display face, the BrandMark pink squircle icon and a minimalist single-surface layout. Voxa lives in the menu bar (closing the window keeps it there; click the waveform to reopen). Settings → Background switches between **Voxa Pink** and a **Colorless** glass wash.
+The macOS app is a native SwiftUI/Xcode project (`Voxa.xcodeproj`, generated from `project.yml` with `xcodegen`) with a Liquid Glass shell matching Viper, Toadboard and Gator — transparent window, native `.glassEffect` on the shell, cards and controls (text fields stay dark inset boxes), Hooey display face, the BrandMark pink squircle icon and a minimalist single-surface layout. Voxa lives in the menu bar (closing the window keeps it there; click the menu bar icon to reopen). Settings → Background switches between **Voxa Pink** and a **Colorless** glass wash.
 
 1. Build: `scripts/make_dmg.sh` (or `xcodegen generate && xcodebuild -project Voxa.xcodeproj -scheme Voxa -configuration Release build`) → produces `dist/Voxa-1.2.0-arm64.dmg`.
 2. Drag **Voxa** into Applications and open it.

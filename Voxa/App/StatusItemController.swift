@@ -11,7 +11,7 @@ final class StatusItemController: NSObject {
         self.statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
         super.init()
         if let button = statusItem.button {
-            button.image = NSImage(systemSymbolName: "waveform", accessibilityDescription: "Voxa")
+            button.image = Self.makeIcon()
             button.image?.isTemplate = true
             button.target = self
             button.action = #selector(clicked(_:))
@@ -50,4 +50,40 @@ final class StatusItemController: NSObject {
 
     @objc private func menuOpen(_ sender: Any?) { openWindow?() }
     @objc private func menuQuit(_ sender: Any?) { NSApp.terminate(nil) }
+
+    // MARK: - Icon
+
+    /// Template version of the BrandMark's three-bar waveform, using the same
+    /// bar width, spacing and height ratios so the menu bar matches the app icon.
+    static func makeIcon() -> NSImage {
+        let size = NSSize(width: 18, height: 18)
+        let image = NSImage(size: size, flipped: false) { rect in
+            let tallHeight = rect.height - 3
+            let shortHeight = tallHeight * 0.20 / 0.38
+            let barWidth = tallHeight * 0.075 / 0.38
+            let gap = tallHeight * 0.07 / 0.38
+            let heights = [shortHeight, tallHeight, shortHeight]
+            let totalWidth = barWidth * 3 + gap * 2
+            var x = rect.midX - totalWidth / 2
+
+            NSColor.black.setFill()
+            for height in heights {
+                let barRect = NSRect(
+                    x: x,
+                    y: rect.midY - height / 2,
+                    width: barWidth,
+                    height: height
+                )
+                NSBezierPath(
+                    roundedRect: barRect,
+                    xRadius: barWidth / 2,
+                    yRadius: barWidth / 2
+                ).fill()
+                x += barWidth + gap
+            }
+            return true
+        }
+        image.isTemplate = true
+        return image
+    }
 }
