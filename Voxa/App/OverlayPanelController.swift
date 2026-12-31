@@ -101,15 +101,12 @@ struct OverlayPillView: View {
         }
         .padding(.horizontal, 12)
         .frame(width: 156, height: 44)
+        .contentShape(Capsule())
         .glassEffect(
-            .regular.tint(store.phase == .recording ? Color.voxaPink.opacity(0.30) : Color.black.opacity(0.18)),
+            .regular
+                .interactive()
+                .tint(store.phase == .recording ? Color.voxaPink.opacity(0.26) : nil),
             in: Capsule()
-        )
-        .overlay(
-            Capsule().strokeBorder(
-                LinearGradient(colors: [Color.white.opacity(0.38), Color.white.opacity(0.10)], startPoint: .topLeading, endPoint: .bottomTrailing),
-                lineWidth: 1
-            )
         )
         .shadow(color: store.phase == .recording ? Color.voxaPink.opacity(0.30) : Color.black.opacity(0.32), radius: 13, y: 6)
         .animation(.snappy(duration: 0.14), value: store.levels)
