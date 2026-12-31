@@ -66,13 +66,9 @@ struct HomeView: View {
         }
         .padding(.horizontal, 13)
         .padding(.vertical, 11)
-        .background(
-            RoundedRectangle(cornerRadius: 16, style: .continuous)
-                .fill(Color.voxaAmber.opacity(0.10))
-        )
-        .overlay(
-            RoundedRectangle(cornerRadius: 16, style: .continuous)
-                .strokeBorder(Color.voxaAmber.opacity(0.34), lineWidth: 1)
+        .glassEffect(
+            .regular.tint(Color.voxaAmber.opacity(0.16)),
+            in: RoundedRectangle(cornerRadius: 16, style: .continuous)
         )
     }
 
@@ -109,13 +105,9 @@ struct HomeView: View {
         }
         .padding(.horizontal, 13)
         .padding(.vertical, 11)
-        .background(
-            RoundedRectangle(cornerRadius: 16, style: .continuous)
-                .fill(Color.voxaPink.opacity(0.10))
-        )
-        .overlay(
-            RoundedRectangle(cornerRadius: 16, style: .continuous)
-                .strokeBorder(Color.voxaPink.opacity(0.34), lineWidth: 1)
+        .glassEffect(
+            .regular.tint(Color.voxaPink.opacity(0.16)),
+            in: RoundedRectangle(cornerRadius: 16, style: .continuous)
         )
     }
 
@@ -149,23 +141,22 @@ struct HomeView: View {
             store.toggleByButton()
         } label: {
             ZStack {
-                Circle()
-                    .fill(
-                        store.phase == .recording
-                            ? AnyShapeStyle(LinearGradient(colors: [Color.white, Color(red: 1, green: 0.89, blue: 0.95)], startPoint: .topLeading, endPoint: .bottomTrailing))
-                            : AnyShapeStyle(Color.voxaAccentGradient)
-                    )
-                Circle()
-                    .strokeBorder(Color.white.opacity(0.40), lineWidth: 1)
                 Image(systemName: store.phase == .recording ? "stop.fill" : "mic.fill")
                     .font(.system(size: 28, weight: .bold))
                     .foregroundStyle(store.phase == .recording ? Color.voxaPink : .white)
                     .symbolEffect(.pulse, isActive: store.phase == .recording)
             }
             .frame(width: 96, height: 96)
+            .contentShape(Circle())
+            .glassEffect(
+                .regular
+                    .interactive()
+                    .tint(store.phase == .recording ? Color.white.opacity(0.85) : Color.voxaPink.opacity(0.90)),
+                in: Circle()
+            )
             .shadow(
-                color: Color.voxaPink.opacity(store.phase == .recording ? 0.55 : 0.38),
-                radius: store.phase == .recording ? 26 : 18,
+                color: Color.voxaPink.opacity(store.phase == .recording ? 0.50 : 0.36),
+                radius: store.phase == .recording ? 24 : 17,
                 y: 6
             )
             .opacity(store.phase == .busy ? 0.7 : 1)

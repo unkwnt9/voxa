@@ -75,13 +75,12 @@ struct StylePage: View {
                             }
                             .frame(maxWidth: .infinity, minHeight: 52, alignment: .topLeading)
                             .padding(12)
-                            .background(
-                                RoundedRectangle(cornerRadius: 15, style: .continuous)
-                                    .fill(store.cfg.mode == mode ? Color.voxaPink.opacity(0.26) : Color.voxaCard)
-                            )
-                            .overlay(
-                                RoundedRectangle(cornerRadius: 15, style: .continuous)
-                                    .strokeBorder(store.cfg.mode == mode ? Color.voxaPink.opacity(0.70) : Color.voxaHairline, lineWidth: 1)
+                            .contentShape(RoundedRectangle(cornerRadius: 15, style: .continuous))
+                            .glassEffect(
+                                .regular
+                                    .interactive()
+                                    .tint(store.cfg.mode == mode ? Color.voxaPink.opacity(0.30) : nil),
+                                in: RoundedRectangle(cornerRadius: 15, style: .continuous)
                             )
                         }
                         .buttonStyle(.plain)
@@ -307,13 +306,12 @@ struct SettingsPage: View {
                                 .padding(.horizontal, 11)
                                 .padding(.vertical, 10)
                                 .frame(maxWidth: .infinity, alignment: .leading)
-                                .background(
-                                    RoundedRectangle(cornerRadius: 15, style: .continuous)
-                                        .fill(selected ? Color.voxaPink.opacity(0.18) : Color.white.opacity(0.055))
-                                )
-                                .overlay(
-                                    RoundedRectangle(cornerRadius: 15, style: .continuous)
-                                        .strokeBorder(selected ? Color.voxaPink.opacity(0.65) : Color.white.opacity(0.11), lineWidth: 1)
+                                .contentShape(RoundedRectangle(cornerRadius: 15, style: .continuous))
+                                .glassEffect(
+                                    .regular
+                                        .interactive()
+                                        .tint(selected ? Color.voxaPink.opacity(0.26) : nil),
+                                    in: RoundedRectangle(cornerRadius: 15, style: .continuous)
                                 )
                             }
                             .buttonStyle(.plain)
@@ -477,8 +475,7 @@ struct SettingsPage: View {
         }
         .padding(.horizontal, 9)
         .padding(.vertical, 5)
-        .background(Capsule().fill(Color.white.opacity(0.07)))
-        .overlay(Capsule().strokeBorder(Color.white.opacity(0.11), lineWidth: 1))
+        .glassEffect(.regular, in: Capsule())
     }
 }
 

@@ -80,57 +80,18 @@ struct VoxaAmbience: View {
 }
 
 extension View {
-    /// Soft glass card used for rows, sections and panels inside the main glass surface.
+    /// Liquid Glass card used for rows, sections and panels inside the main glass surface.
     func voxaCard(cornerRadius: CGFloat = 18, hovering: Bool = false) -> some View {
         self
-            .background(
-                RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
-                    .fill(
-                        LinearGradient(
-                            colors: hovering
-                                ? [Color.white.opacity(0.145), Color.white.opacity(0.085)]
-                                : [Color.white.opacity(0.095), Color.white.opacity(0.055)],
-                            startPoint: .topLeading,
-                            endPoint: .bottomTrailing
-                        )
-                    )
-            )
-            .overlay(
-                RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
-                    .strokeBorder(
-                        LinearGradient(
-                            colors: [Color.white.opacity(hovering ? 0.28 : 0.17), Color.white.opacity(0.06)],
-                            startPoint: .topLeading,
-                            endPoint: .bottomTrailing
-                        ),
-                        lineWidth: 1
-                    )
+            .glassEffect(
+                hovering ? .regular.tint(Color.white.opacity(0.08)) : .regular,
+                in: RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
             )
     }
 
     func voxaSectionCard(cornerRadius: CGFloat = 22) -> some View {
         self
-            .background(
-                RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
-                    .fill(
-                        LinearGradient(
-                            colors: [Color.white.opacity(0.11), Color.white.opacity(0.055)],
-                            startPoint: .topLeading,
-                            endPoint: .bottomTrailing
-                        )
-                    )
-            )
-            .overlay(
-                RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
-                    .strokeBorder(
-                        LinearGradient(
-                            colors: [Color.white.opacity(0.22), Color.white.opacity(0.07)],
-                            startPoint: .topLeading,
-                            endPoint: .bottomTrailing
-                        ),
-                        lineWidth: 1
-                    )
-            )
+            .glassEffect(.regular, in: RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
     }
 
     func voxaField(cornerRadius: CGFloat = 12) -> some View {
@@ -174,6 +135,10 @@ struct VoxaTintedButtonStyle: ButtonStyle {
             .font(.system(size: compact ? 11 : 11.5, weight: .bold, design: .rounded))
             .foregroundStyle(active ? Color.voxaInk : Color.white.opacity(configuration.isPressed ? 0.75 : 0.96))
 
+        let glassTint: Color? = active
+            ? Color.voxaPink.opacity(configuration.isPressed ? 0.82 : 1.0)
+            : (isNeutral ? nil : tint.opacity(configuration.isPressed ? 0.55 : 0.34))
+
         Group {
             if iconOnly {
                 chrome.labelStyle(.iconOnly).frame(width: 32, height: 32)
@@ -183,18 +148,8 @@ struct VoxaTintedButtonStyle: ButtonStyle {
                     .padding(.vertical, compact ? 6 : 8)
             }
         }
-        .background(
-            Capsule().fill(
-                active ? AnyShapeStyle(Color.voxaPink)
-                    : AnyShapeStyle(tint.opacity(isNeutral ? 0.17 : 0.34))
-            )
-        )
-        .overlay(
-            Capsule().strokeBorder(
-                active ? Color.white.opacity(0.35) : tint.opacity(isNeutral ? 0.36 : 0.78),
-                lineWidth: 1
-            )
-        )
+        .contentShape(Capsule())
+        .glassEffect(.regular.interactive().tint(glassTint), in: Capsule())
         .scaleEffect(configuration.isPressed ? 0.96 : 1)
         .animation(.snappy(duration: 0.14), value: configuration.isPressed)
     }
@@ -209,13 +164,14 @@ struct VoxaPrimaryButtonStyle: ButtonStyle {
             .foregroundStyle(.white)
             .padding(.horizontal, compact ? 11 : 15)
             .padding(.vertical, compact ? 6 : 9)
-            .background(
-                Capsule().fill(configuration.isPressed ? Color.voxaPinkDeep : Color.voxaPink)
+            .contentShape(Capsule())
+            .glassEffect(
+                .regular.interactive().tint(Color.voxaPink.opacity(configuration.isPressed ? 0.82 : 1.0)),
+                in: Capsule()
             )
-            .overlay(Capsule().strokeBorder(Color.white.opacity(0.32), lineWidth: 1))
-            .shadow(color: Color.voxaPink.opacity(configuration.isPressed ? 0.18 : 0.34), radius: 9, y: 3)
+            .shadow(color: Color.voxaPink.opacity(configuration.isPressed ? 0.18 : 0.32), radius: 8, y: 3)
             .scaleEffect(configuration.isPressed ? 0.96 : 1)
-            .opacity(configuration.isPressed ? 0.9 : 1)
+            .opacity(configuration.isPressed ? 0.88 : 1)
             .animation(.snappy(duration: 0.14), value: configuration.isPressed)
     }
 }
@@ -235,16 +191,16 @@ private struct VoxaCircleButtonBody: View {
     @State private var hovering = false
 
     var body: some View {
+        let glassTint: Color? = active
+            ? Color.voxaPink
+            : (tint == .white ? nil : tint.opacity(0.30))
+
         configuration.label
             .font(.system(size: 12.5, weight: .bold))
             .foregroundStyle(active ? Color.voxaInk : .white.opacity(0.94))
             .frame(width: 32, height: 32)
-            .background(
-                Circle().fill(active ? AnyShapeStyle(Color.voxaPink) : AnyShapeStyle(tint.opacity(0.17)))
-            )
-            .overlay(
-                Circle().strokeBorder(active ? Color.white.opacity(0.35) : tint.opacity(0.36), lineWidth: 1)
-            )
+            .contentShape(Circle())
+            .glassEffect(.regular.interactive().tint(glassTint), in: Circle())
             .shadow(color: Color.black.opacity(hovering ? 0.18 : 0), radius: 8, y: 2)
             .scaleEffect(configuration.isPressed ? 0.94 : (hovering ? 1.04 : 1))
             .animation(.snappy(duration: 0.16), value: hovering)
