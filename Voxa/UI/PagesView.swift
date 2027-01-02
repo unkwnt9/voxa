@@ -387,6 +387,31 @@ struct SettingsPage: View {
                     }
                 }
 
+                section("Startup") {
+                    VoxaToggleRow(
+                        title: "Launch at login",
+                        detail: "Start Voxa quietly in the menu bar when you log in.",
+                        isOn: Binding(
+                            get: { store.launchAtLogin },
+                            set: { store.setLaunchAtLogin($0) }
+                        )
+                    )
+                    if store.launchAtLoginNeedsApproval {
+                        HStack(spacing: 8) {
+                            Text("Voxa needs approval in Login Items to start automatically.")
+                                .font(.system(size: 10.5, weight: .medium, design: .rounded))
+                                .foregroundStyle(.white.opacity(0.50))
+                            Spacer(minLength: 6)
+                            Button {
+                                store.openLoginItemsSettings()
+                            } label: {
+                                Label("Open Login Items", systemImage: "gearshape")
+                            }
+                            .buttonStyle(VoxaTintedButtonStyle(tint: .voxaPink, compact: true))
+                        }
+                    }
+                }
+
                 section("Behaviour") {
                     VoxaToggleRow(title: "Hands-free", detail: "Double-tap the talk key to lock recording on, tap once to stop.", isOn: $store.cfg.hands)
                     VoxaToggleRow(title: "Paste into the active app", detail: "Send the finished text to wherever your cursor is.", isOn: $store.cfg.autoPaste)
@@ -451,7 +476,10 @@ struct SettingsPage: View {
             .padding(.bottom, 6)
         }
         .scrollIndicators(.never)
-        .onAppear { store.refreshPermissions() }
+        .onAppear {
+            store.refreshPermissions()
+            store.refreshLaunchAtLogin()
+        }
     }
 
     private func section<Content: View>(_ title: String, @ViewBuilder content: () -> Content) -> some View {

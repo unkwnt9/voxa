@@ -48,7 +48,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         store.keyMonitor.setBindings(store.cfg.holdKeys)
         store.keyMonitor.start()
 
-        if !ProcessInfo.processInfo.arguments.contains("--background") {
+        let launchedAtLogin = Self.wasLaunchedAtLogin()
+        if !launchedAtLogin && !ProcessInfo.processInfo.arguments.contains("--background") {
             showMainWindow()
         }
         status.refresh()
@@ -65,6 +66,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     func applicationSupportsSecureRestorableState(_ app: NSApplication) -> Bool {
         true
+    }
+
+    /// True when LaunchServices started us as a login item, where Voxa should
+    /// stay quietly in the menu bar instead of opening its window over the desktop.
+    private static func wasLaunchedAtLogin() -> Bool {
+        guard let event = NSAppleEventManager.shared().currentAppleEvent,
+              event.eventID == kAEOpenApplication,
+              let prop = event.paramDescriptor(forKeyword: keyAEPropData) else { return false }
+        return prop.enumCodeValue == keyAELaunchedAsLogInItem
     }
 
     private func showMainWindow() {

@@ -2,6 +2,7 @@ import AppKit
 import Combine
 import CoreGraphics
 import Foundation
+import ServiceManagement
 
 @MainActor
 final class DictationStore: ObservableObject {
@@ -23,6 +24,8 @@ final class DictationStore: ObservableObject {
     @Published var micAuthorized = false
     @Published var historyQuery = ""
     @Published var capturingKeys = false
+    @Published var launchAtLogin = false
+    @Published var launchAtLoginNeedsApproval = false
 
     let recorder = AudioRecorder()
     let keyMonitor = KeyMonitor()
@@ -63,6 +66,7 @@ final class DictationStore: ObservableObject {
         keyMonitor.onUp = { [weak self] in self?.keyUp() }
         keyMonitor.onHotkey = { [weak self] in self?.toggleByButton() }
         refreshPermissions()
+        refreshLaunchAtLogin()
         let timer = Timer(timeInterval: 0.7, repeats: true) { [weak self] _ in
             Task { @MainActor [weak self] in self?.refreshPermissions() }
         }
@@ -173,6 +177,40 @@ final class DictationStore: ObservableObject {
             if !listenerReady { return listenTrusted ? "Starting key listener" : "Waiting for Input Monitoring permission" }
             return StatusCopy.subtitle(history: history)
         }
+    }
+
+    // MARK: - Launch at login
+
+    func refreshLaunchAtLogin() {
+        let status = SMAppService.mainApp.status
+        let on = status == .enabled || status == .requiresApproval
+        if launchAtLogin != on { launchAtLogin = on }
+        let approval = status == .requiresApproval
+        if launchAtLoginNeedsApproval != approval { launchAtLoginNeedsApproval = approval }
+    }
+
+    func setLaunchAtLogin(_ enabled: Bool) {
+        do {
+            if enabled {
+                if SMAppService.mainApp.status == .notRegistered {
+                    try SMAppService.mainApp.register()
+                } else if SMAppService.mainApp.status == .notFound {
+                    try SMAppService.mainApp.register()
+                }
+            } else if SMAppService.mainApp.status != .notRegistered {
+                try SMAppService.mainApp.unregister()
+            }
+        } catch {
+            showToast("Couldn't update Launch at Login: \(error.localizedDescription)")
+        }
+        refreshLaunchAtLogin()
+        if launchAtLoginNeedsApproval {
+            showToast("Allow Voxa in System Settings → General → Login Items.")
+        }
+    }
+
+    func openLoginItemsSettings() {
+        SMAppService.openSystemSettingsLoginItems()
     }
 
     // MARK: - Key handling
