@@ -108,6 +108,30 @@ struct OverlayPillView: View {
                 .tint(store.phase == .recording ? Color.voxaPink.opacity(0.26) : nil),
             in: Capsule()
         )
+        // Light catching the glass so the pill reads as Liquid Glass over dark windows and wallpapers too.
+        .overlay {
+            Capsule()
+                .fill(
+                    LinearGradient(
+                        colors: [Color.white.opacity(0.28), Color.white.opacity(0.08), Color.clear],
+                        startPoint: .top,
+                        endPoint: .bottom
+                    )
+                )
+                .allowsHitTesting(false)
+        }
+        .overlay {
+            Capsule()
+                .strokeBorder(
+                    LinearGradient(
+                        colors: [Color.white.opacity(0.62), Color.white.opacity(0.14), Color.white.opacity(0.32)],
+                        startPoint: .topLeading,
+                        endPoint: .bottomTrailing
+                    ),
+                    lineWidth: 1
+                )
+                .allowsHitTesting(false)
+        }
         .shadow(color: store.phase == .recording ? Color.voxaPink.opacity(0.30) : Color.black.opacity(0.32), radius: 13, y: 6)
         .animation(.snappy(duration: 0.14), value: store.levels)
         // Generous transparent margin so the shadow fades inside the panel instead of clipping into a box.
