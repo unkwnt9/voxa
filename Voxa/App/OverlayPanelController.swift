@@ -103,28 +103,16 @@ struct OverlayPillView: View {
         .frame(width: 156, height: 44)
         .contentShape(Capsule())
         .glassEffect(
-            .regular
-                .interactive()
-                .tint(store.phase == .recording ? Color.voxaPink.opacity(0.26) : nil),
+            .clear
+                .interactive(),
             in: Capsule()
         )
-        // Light catching the glass so the pill reads as Liquid Glass over dark windows and wallpapers too.
-        .overlay {
-            Capsule()
-                .fill(
-                    LinearGradient(
-                        colors: [Color.white.opacity(0.28), Color.white.opacity(0.08), Color.clear],
-                        startPoint: .top,
-                        endPoint: .bottom
-                    )
-                )
-                .allowsHitTesting(false)
-        }
+        // Crisp specular edge keeps the clear glass legible without frosting or tinting it.
         .overlay {
             Capsule()
                 .strokeBorder(
                     LinearGradient(
-                        colors: [Color.white.opacity(0.62), Color.white.opacity(0.14), Color.white.opacity(0.32)],
+                        colors: [Color.white.opacity(0.58), Color.white.opacity(0.10), Color.white.opacity(0.28)],
                         startPoint: .topLeading,
                         endPoint: .bottomTrailing
                     ),
