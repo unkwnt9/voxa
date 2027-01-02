@@ -268,6 +268,31 @@ struct SettingsPage: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 14) {
+                section("Startup") {
+                    VoxaToggleRow(
+                        title: "Launch at login",
+                        detail: "Start Voxa quietly in the menu bar when you log in.",
+                        isOn: Binding(
+                            get: { store.launchAtLogin },
+                            set: { store.setLaunchAtLogin($0) }
+                        )
+                    )
+                    if store.launchAtLoginNeedsApproval {
+                        HStack(spacing: 8) {
+                            Text("Voxa needs approval in Login Items to start automatically.")
+                                .font(.system(size: 10.5, weight: .medium, design: .rounded))
+                                .foregroundStyle(.white.opacity(0.50))
+                            Spacer(minLength: 6)
+                            Button {
+                                store.openLoginItemsSettings()
+                            } label: {
+                                Label("Open Login Items", systemImage: "gearshape")
+                            }
+                            .buttonStyle(VoxaTintedButtonStyle(tint: .voxaPink, compact: true))
+                        }
+                    }
+                }
+
                 section("Background") {
                     HStack(spacing: 8) {
                         ForEach(VoxaBackgroundStyle.allCases) { style in
@@ -383,31 +408,6 @@ struct SettingsPage: View {
                                 .frame(width: 1, height: 1)
                                 .opacity(0.01)
                             }
-                        }
-                    }
-                }
-
-                section("Startup") {
-                    VoxaToggleRow(
-                        title: "Launch at login",
-                        detail: "Start Voxa quietly in the menu bar when you log in.",
-                        isOn: Binding(
-                            get: { store.launchAtLogin },
-                            set: { store.setLaunchAtLogin($0) }
-                        )
-                    )
-                    if store.launchAtLoginNeedsApproval {
-                        HStack(spacing: 8) {
-                            Text("Voxa needs approval in Login Items to start automatically.")
-                                .font(.system(size: 10.5, weight: .medium, design: .rounded))
-                                .foregroundStyle(.white.opacity(0.50))
-                            Spacer(minLength: 6)
-                            Button {
-                                store.openLoginItemsSettings()
-                            } label: {
-                                Label("Open Login Items", systemImage: "gearshape")
-                            }
-                            .buttonStyle(VoxaTintedButtonStyle(tint: .voxaPink, compact: true))
                         }
                     }
                 }
